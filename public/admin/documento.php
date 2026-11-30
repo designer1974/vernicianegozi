@@ -145,7 +145,8 @@ $clientId = (int)($d['client_id'] ?? ($_GET['client'] ?? 0));
 if (!$d && $clientId) { $c = $db->prepare("SELECT * FROM doc_clients WHERE id=?"); $c->execute([$clientId]); $cl = $c->fetch() ?: []; }
 $quoteId = (int)($d['quote_id'] ?? ($_GET['quote'] ?? 0));
 if (!$d && $quoteId && !$cl) { $qq = $db->prepare("SELECT * FROM quotes WHERE id=?"); $qq->execute([$quoteId]); if ($qr = $qq->fetch()) $cl = ['name'=>$qr['name'], 'phone'=>$qr['phone'], 'email'=>$qr['email'], 'address'=>$qr['address']]; }
-$items = $db->query("SELECT id,code,name,description,unit,price,vat_rate FROM doc_items WHERE active=1 ORDER BY name")->fetchAll();
+$items = $db->query("SELECT id,code,name,description,unit,price,vat_rate,category FROM doc_items WHERE active=1 ORDER BY COALESCE(category,'zz'), name")->fetchAll();
+$packages = []; try { $packages = $db->query("SELECT * FROM doc_packages ORDER BY sort_order, name")->fetchAll(); } catch (Throwable $e) {}
 $clients = $db->query("SELECT * FROM doc_clients ORDER BY name LIMIT 500")->fetchAll();
 $defVat = (float)getSetting('default_vat', '22');
 $jsLines = $lines ? array_map(fn($l) => ['item_id'=>$l['item_id'], 'description'=>$l['description'], 'unit'=>$l['unit'], 'qty'=>(float)$l['qty'], 'price'=>(float)$l['price'], 'discount_pct'=>(float)$l['discount_pct'], 'vat_rate'=>(float)$l['vat_rate']], $lines)
@@ -179,7 +180,8 @@ admin_head($d ? 'Modifica '.doc_code($d) : 'Nuovo '.($type === 'fattura' ? 'docu
 
 <div class="card"><h2>Lavorazioni</h2>
   <div class="row" style="margin-bottom:10px">
-    <select id="itemPick" style="max-width:380px"><option value="">+ Aggiungi dal listino…</option><?php foreach ($items as $it): ?><option value="<?= $it['id'] ?>"><?= h($it['name']) ?> — <?= eur($it['price']) ?>/<?= h($it['unit']) ?></option><?php endforeach; ?></select>
+    <select id="pkgPick" style="max-width:320px"><option value="">📦 Aggiungi un progetto completo…</option><?php foreach ($packages as $pk): ?><option value="<?= h($pk['codes']) ?>"><?= h($pk['name']) ?></option><?php endforeach; ?></select>
+    <select id="itemPick" style="max-width:380px"><option value="">+ Aggiungi una lavorazione…</option><?php $cg = null; foreach ($items as $it): if ($it['category'] !== $cg) { if ($cg !== null) echo '</optgroup>'; $cg = $it['category']; echo '<optgroup label="'.h($cg ?: 'Altro').'">'; } ?><option value="<?= $it['id'] ?>"><?= h($it['name']) ?><?= (float)$it['price'] ? ' — '.eur($it['price']).'/'.h($it['unit']) : '' ?></option><?php endforeach; if ($cg !== null) echo '</optgroup>'; ?></select>
     <button type="button" class="btn sm ghost" id="addFree">+ Riga libera</button>
     <a class="btn sm ghost" href="/admin/articoli.php" target="_blank">Gestisci listino</a>
   </div>
@@ -242,6 +244,11 @@ itemPick.onchange = () => { const it = ITEMS[itemPick.value]; if (!it) return;
   const empty = L.length === 1 && !L[0].description && !num(L[0].price);
   const row = {item_id: it.id, description: it.name + (it.description ? '\n' + it.description : ''), unit: it.unit, qty: 1, price: num(it.price), discount_pct: 0, vat_rate: num(it.vat_rate)};
   if (empty) L[0] = row; else L.push(row); itemPick.value = ''; render(); };
+const BYCODE = {}; Object.values(ITEMS).forEach(it => BYCODE[it.code] = it);
+pkgPick.onchange = () => { if (!pkgPick.value) return;
+  if (L.length === 1 && !L[0].description && !num(L[0].price)) L = [];
+  pkgPick.value.split(',').forEach(c => { const it = BYCODE[c]; if (it) L.push({item_id: it.id, description: it.name + (it.description ? '\n' + it.description : ''), unit: it.unit, qty: 1, price: num(it.price), discount_pct: 0, vat_rate: num(it.vat_rate)}); });
+  pkgPick.value = ''; render(); };
 addFree.onclick = () => { L.push({item_id:null, description:'', unit:'mq', qty:1, price:0, discount_pct:0, vat_rate:DEFVAT}); render(); };
 [discOn, discVal, discType].forEach(el => el.addEventListener('input', calc)); discOn.onchange = calc;
 docForm.onsubmit = () => { linesJson.value = JSON.stringify(L.map(l => ({...l, qty: num(l.qty), price: num(l.price), discount_pct: num(l.discount_pct), vat_rate: num(l.vat_rate)}))); };
