@@ -64,6 +64,9 @@ function migrate(PDO $pdo): void {
             "ALTER TABLE sim_variants ADD COLUMN series VARCHAR(16) NULL",
             "ALTER TABLE sim_variants ADD COLUMN step TINYINT DEFAULT 0",
         ],
+        '2026_11_30_seo_home' => [
+            "UPDATE seo_pages SET meta_title='Imbianchino Ferrara – Tinteggiatura negozi e case, anche di domenica | VerniciaNegozi.it', meta_description='Imbianchini a Ferrara e provincia per negozi, case e uffici: rasatura, tinteggiatura e facciate. Lavoriamo quando sei chiuso, anche di domenica. Preventivo gratuito.', meta_keywords='imbianchino ferrara, tinteggiatura negozi ferrara, rasatura pareti ferrara, pittura facciate ferrara, imbianchino domenica' WHERE page_slug='home'",
+        ],
     ];
     foreach ($steps as $name => $sqls) {
         if (in_array($name, $done, true)) continue;

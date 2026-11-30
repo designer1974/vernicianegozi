@@ -2,7 +2,7 @@
 require_once __DIR__.'/_inc.php';
 requireAdmin();
 $db = getDB();
-$KEYS = ['slider_seconds','site_phone','site_whatsapp','site_email','notify_email','whatsapp_notify','hero_mode','accent_color','accent_color2','primary_color','nav_hover_color'];
+$KEYS = ['google_site_verification','google_business_url','facebook_url','instagram_url','slider_seconds','site_phone','site_whatsapp','site_email','notify_email','whatsapp_notify','hero_mode','accent_color','accent_color2','primary_color','nav_hover_color'];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     check_csrf();
@@ -45,6 +45,14 @@ admin_head('Impostazioni', 'impostazioni');
   <div class="f"><label>Telefono</label><input type="text" name="site_phone" value="<?= $v('site_phone') ?>"></div>
   <div class="f"><label>WhatsApp (con prefisso, es. 393510514272)</label><input type="text" name="site_whatsapp" value="<?= $v('site_whatsapp') ?>"></div>
   <div class="f"><label>Email</label><input type="email" name="site_email" value="<?= $v('site_email') ?>"></div>
+</div></div>
+
+<div class="card"><h2>Google e social</h2><div class="grid">
+  <div class="f"><label>Codice verifica Google Search Console</label><input type="text" name="google_site_verification" value="<?= $v('google_site_verification') ?>" placeholder="es. abc123XYZ...">
+    <div class="hint">Solo il codice dentro content="…" del metodo "Tag HTML".</div></div>
+  <div class="f"><label>Link scheda Google (Maps)</label><input type="text" name="google_business_url" value="<?= $v('google_business_url') ?>"></div>
+  <div class="f"><label>Pagina Facebook</label><input type="text" name="facebook_url" value="<?= $v('facebook_url') ?>"></div>
+  <div class="f"><label>Instagram</label><input type="text" name="instagram_url" value="<?= $v('instagram_url') ?>"></div>
 </div></div>
 
 <div class="card"><h2>Dove ricevi i nuovi preventivi</h2>

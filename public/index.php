@@ -30,11 +30,22 @@ $navHoverColor = $settings['nav_hover_color'] ?? '#F5C518';
 <meta name="description" content="<?= h($seo['meta_description'] ?? '') ?>">
 <meta name="keywords"    content="<?= h($seo['meta_keywords'] ?? '') ?>">
 <meta name="robots"      content="<?= h($seo['robots'] ?? 'index,follow') ?>">
+<link rel="canonical" href="<?= SITE_URL ?>/">
+<meta property="og:type" content="website"><meta property="og:url" content="<?= SITE_URL ?>/"><meta property="og:locale" content="it_IT">
+<?php if (!empty($settings['google_site_verification'])): ?><meta name="google-site-verification" content="<?= h($settings['google_site_verification']) ?>"><?php endif; ?>
+<script type="application/ld+json"><?= json_encode([
+  '@context' => 'https://schema.org', '@type' => 'HousePainter', '@id' => SITE_URL.'/#azienda',
+  'name' => 'VerniciaNegozi.it', 'url' => SITE_URL.'/', 'image' => SITE_URL.'/img/hero-imbianchino.webp',
+  'telephone' => $settings['site_phone'] ?? '', 'email' => $settings['site_email'] ?? '', 'priceRange' => '€€',
+  'description' => 'Imbianchini a Ferrara e provincia: tinteggiatura negozi e case, rasatura pareti, pittura facciate. Lavoriamo anche di domenica.',
+  'address' => ['@type' => 'PostalAddress', 'addressLocality' => 'Ferrara', 'addressRegion' => 'FE', 'addressCountry' => 'IT'],
+  'areaServed' => array_map(fn($c) => ['@type' => 'City', 'name' => $c], ['Ferrara','Cento','Comacchio','Argenta','Bondeno','Copparo','Codigoro','Portomaggiore','Vigarano Mainarda','Poggio Renatico']),
+  'openingHoursSpecification' => [['@type' => 'OpeningHoursSpecification', 'dayOfWeek' => ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'], 'opens' => '07:00', 'closes' => '21:00']],
+  'sameAs' => array_values(array_filter([$settings['google_business_url'] ?? '', $settings['facebook_url'] ?? '', $settings['instagram_url'] ?? ''])),
+], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
 <meta property="og:title"       content="<?= h($seo['og_title'] ?? $seo['meta_title'] ?? '') ?>">
 <meta property="og:description" content="<?= h($seo['og_description'] ?? $seo['meta_description'] ?? '') ?>">
-<?php if (!empty($seo['og_image'])): ?>
-<meta property="og:image" content="<?= h($seo['og_image']) ?>">
-<?php endif; ?>
+<meta property="og:image" content="<?= h(!empty($seo['og_image']) ? $seo['og_image'] : SITE_URL.'/img/slides/slide-01.webp') ?>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -1351,15 +1362,18 @@ html,body{max-width:100%;overflow-x:hidden;}
       <div class="footer-col">
         <h4>Servizi</h4>
         <ul>
-          <li>Negozi e boutique</li><li>Bar e ristoranti</li>
-          <li>Uffici e studi</li><li>Capannoni</li><li>Manutenzione periodica</li>
+          <li><a href="/imbianchino-ferrara/">Imbianchino a Ferrara</a></li>
+          <li><a href="/tinteggiatura-negozi-ferrara/">Tinteggiatura negozi</a></li>
+          <li><a href="/rasatura-pareti-ferrara/">Rasatura pareti</a></li>
+          <li><a href="/pittura-facciate-ferrara/">Pittura facciate</a></li>
+          <li><a href="/imbianchino-domenica-ferrara/">Lavori di domenica</a></li>
         </ul>
       </div>
       <div class="footer-col">
         <h4>Zona</h4>
         <ul>
           <li>Ferrara</li><li>Cento</li><li>Comacchio</li>
-          <li>Argenta</li><li>Bondeno</li><li>Provincia completa</li>
+          <li>Argenta</li><li>Bondeno</li><li><a href="/zone-servite/">Tutte le zone servite</a></li>
         </ul>
       </div>
       <div class="footer-col">
