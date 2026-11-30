@@ -99,6 +99,13 @@ function saveContentSection(string $key, string $content, int $userId): void {
     $stmt->execute([$key, $content, $userId]);
 }
 
+function startAdminSession(): void {
+    if (session_status() === PHP_SESSION_NONE) {
+        session_set_cookie_params(['httponly'=>true, 'samesite'=>'Lax', 'secure'=>!empty($_SERVER['HTTPS'])]);
+        session_start();
+    }
+}
+
 function isAdminLoggedIn(): bool {
     return isset($_SESSION['admin_user_id']) && !empty($_SESSION['admin_user_id']);
 }
@@ -128,8 +135,29 @@ function saveQuote(array $data): int {
     return (int)$db->lastInsertId();
 }
 
-function h(string $str): string {
-    return htmlspecialchars($str, ENT_QUOTES, 'UTF-8');
+function notifyNewQuote(int $id, string $text, array $data): void {
+    // EMAIL
+    $to = getSetting('notify_email', ADMIN_EMAIL);
+    if ($to) {
+        $headers = "From: VerniciaNegozi <noreply@vernicianegozi.it>\r\n"
+                 . ($data['email'] ? "Reply-To: {$data['email']}\r\n" : '')
+                 . "Content-Type: text/plain; charset=UTF-8\r\n";
+        @mail($to, '=?UTF-8?B?'.base64_encode("Nuovo preventivo #$id da {$data['name']}").'?=', $text, $headers);
+    }
+    // WHATSAPP (CallMeBot) - uno o piu numeri: "39333...:APIKEY, 39351...:APIKEY"
+    foreach (array_filter(array_map('trim', explode(',', getSetting('whatsapp_notify', '')))) as $pair) {
+        [$phone, $key] = array_pad(explode(':', $pair, 2), 2, '');
+        $phone = preg_replace('/\D/', '', $phone);
+        if (!$phone || !$key) continue;
+        $url = 'https://api.callmebot.com/whatsapp.php?phone='.$phone.'&apikey='.urlencode(trim($key)).'&text='.urlencode($text);
+        $ch = curl_init($url);
+        curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER=>true, CURLOPT_TIMEOUT=>8]);
+        curl_exec($ch); curl_close($ch);
+    }
+}
+
+function h(?string $str): string {
+    return htmlspecialchars((string)$str, ENT_QUOTES, 'UTF-8');
 }
 
 function jsonResponse(array $data, int $code = 200): void {

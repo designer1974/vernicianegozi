@@ -789,7 +789,7 @@ footer{background:var(--primary);border-top:1px solid rgba(255,255,255,0.08);pad
 <nav id="mainNav">
   <a href="#" class="nav-logo">
     <span class="nav-logo-icon">🖌</span>
-    Verncia<span>Negozi</span>.it
+    Vernicia<span>Negozi</span>.it
   </a>
   <!-- Desktop links -->
   <div class="nav-links">
@@ -1243,6 +1243,8 @@ footer{background:var(--primary);border-top:1px solid rgba(255,255,255,0.08);pad
         <div class="form-title">Richiedi ora</div>
         <div class="form-free">✓ Completamente gratuito — nessun impegno</div>
         <form id="quoteForm" onsubmit="submitQuote(event)">
+          <input type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+          <div class="form-row"><label>Email (facoltativa)</label><input type="email" name="email" placeholder="mario@email.it"></div>
           <div class="form-2col">
             <div class="form-row"><label>Nome</label><input type="text" name="name" placeholder="Mario Rossi" required></div>
             <div class="form-row"><label>Telefono / WhatsApp</label><input type="tel" name="phone" placeholder="+39 333 000 0000" required></div>
@@ -1288,7 +1290,7 @@ footer{background:var(--primary);border-top:1px solid rgba(255,255,255,0.08);pad
   <div class="footer-inner">
     <div class="footer-top">
       <div class="footer-brand">
-        <a href="#" class="nav-logo">Verncia<span>Negozi</span>.it</a>
+        <a href="#" class="nav-logo">Vernicia<span>Negozi</span>.it</a>
         <p>La piattaforma di imbianchini verificati per negozi e piccole imprese. Lavoriamo di notte, 24/24, con identità verificata e partita IVA.</p>
       </div>
       <div class="footer-col">
@@ -1609,7 +1611,7 @@ function submitQuote(e){
       showToast('⚠ Errore: '+res.error);
     }
   })
-  .catch(()=>showToast('✓ Richiesta ricevuta! Ti contatteremo presto.'));
+  .catch(()=>showToast('⚠ Connessione assente. Riprova o scrivici su WhatsApp.'));
 }
 
 function showToast(msg){

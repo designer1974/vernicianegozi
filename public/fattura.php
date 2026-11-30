@@ -340,7 +340,7 @@ body{font-family:'Inter',sans-serif;background:var(--grigio-ch);color:var(--blu)
 <!-- BUILDER HEADER -->
 <div class="builder-header">
   <div>
-    <a href="/" class="bh-logo">Verncia<span>Negozi</span>.it</a>
+    <a href="/" class="bh-logo">Vernicia<span>Negozi</span>.it</a>
     <div class="bh-title">Generatore Fattura</div>
   </div>
   <div class="bh-actions">
@@ -550,7 +550,7 @@ body{font-family:'Inter',sans-serif;background:var(--grigio-ch);color:var(--blu)
   <!-- HEADER DOCUMENTO -->
   <div class="ft-head">
     <div class="ft-logo-box">
-      <div class="ft-logo-txt">Verncia<span>Negozi</span>.it</div>
+      <div class="ft-logo-txt">Vernicia<span>Negozi</span>.it</div>
       <div class="ft-tagline">Verniciatura professionale verificata — Ferrara e Provincia</div>
     </div>
     <div class="ft-azienda-info">

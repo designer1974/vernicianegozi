@@ -1,67 +1,38 @@
 <?php
-require_once __DIR__.'/../../config/config.php';
 require_once __DIR__.'/../../includes/functions.php';
-
 header('Content-Type: application/json');
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') jsonResponse(['success'=>false,'error'=>'Metodo non consentito'], 405);
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    jsonResponse(['error' => 'Metodo non consentito'], 405);
-}
+$in = json_decode(file_get_contents('php://input'), true);
+if (!is_array($in)) $in = $_POST;
+$f = fn($k, $max = 255) => mb_substr(trim((string)($in[$k] ?? '')), 0, $max);
 
-$nome    = trim($_POST['nome'] ?? '');
-$email   = trim($_POST['email'] ?? '');
-$tel     = trim($_POST['tel'] ?? '');
-$tipo    = trim($_POST['tipo'] ?? '');
-$mq      = trim($_POST['mq'] ?? '');
-$msg     = trim($_POST['messaggio'] ?? '');
+if ($f('website') !== '') jsonResponse(['success'=>true]); // anti-spam (campo nascosto)
 
-if (!$nome || !$tel) {
-    jsonResponse(['error' => 'Nome e telefono obbligatori'], 400);
-}
+$data = [
+  'name' => $f('name', 100), 'phone' => $f('phone', 30), 'email' => $f('email', 150),
+  'address' => $f('address'), 'locale_type' => $f('locale_type', 100), 'sqm_range' => $f('sqm_range', 50),
+  'schedule_pref' => $f('schedule_pref', 100), 'notes' => $f('notes', 3000), 'zone' => 'Ferrara',
+];
+if ($data['name'] === '' || $data['phone'] === '') jsonResponse(['success'=>false,'error'=>'Nome e telefono sono obbligatori'], 400);
+if ($data['email'] !== '' && !filter_var($data['email'], FILTER_VALIDATE_EMAIL)) $data['email'] = '';
 
-// Salva nel DB
-$id = saveQuote([
-    'nome'      => $nome,
-    'email'     => $email,
-    'telefono'  => $tel,
-    'tipo'      => $tipo,
-    'mq'        => $mq,
-    'messaggio' => $msg,
-    'ip'        => $_SERVER['REMOTE_ADDR'] ?? '',
-]);
+// max 5 richieste ogni 10 minuti per indirizzo IP
+$ipKey = sys_get_temp_dir().'/vn_rl_'.md5($_SERVER['REMOTE_ADDR'] ?? '');
+$hits = array_filter((array)@json_decode(@file_get_contents($ipKey), true), fn($t) => $t > time() - 600);
+if (count($hits) >= 5) jsonResponse(['success'=>false,'error'=>'Troppe richieste, riprova tra qualche minuto'], 429);
+$hits[] = time(); @file_put_contents($ipKey, json_encode(array_values($hits)));
 
-// === NOTIFICA EMAIL ===
-$subject = "🎨 Nuovo preventivo da $nome — VerniciaNegozi.it";
-$body = "Nuovo preventivo ricevuto!\n\n"
-    . "Nome: $nome\n"
-    . "Telefono: $tel\n"
-    . "Email: $email\n"
-    . "Tipo lavoro: $tipo\n"
-    . "Metri quadri: $mq\n"
-    . "Messaggio: $msg\n\n"
-    . "Ricevuto il: " . date('d/m/Y H:i') . "\n"
-    . "ID preventivo: #$id";
+try { $id = saveQuote($data); }
+catch (Throwable $e) { jsonResponse(['success'=>false,'error'=>'Errore nel salvataggio, chiamaci o scrivici su WhatsApp'], 500); }
 
-$headers = "From: noreply@vernicianegozi.it\r\n"
-         . "Reply-To: $email\r\n"
-         . "Content-Type: text/plain; charset=UTF-8\r\n";
+$text = "NUOVO PREVENTIVO #$id\n"
+      . "Nome: {$data['name']}\nTelefono: {$data['phone']}\n"
+      . ($data['email'] ? "Email: {$data['email']}\n" : '')
+      . "Indirizzo: {$data['address']}\nLocale: {$data['locale_type']}\n"
+      . "Metratura: {$data['sqm_range']}\nOrario: {$data['schedule_pref']}\n"
+      . ($data['notes'] ? "Note: {$data['notes']}\n" : '')
+      . "Ricevuto: ".date('d/m/Y H:i');
 
-mail(ADMIN_EMAIL, $subject, $body, $headers);
-
-// === NOTIFICA WHATSAPP via CallMeBot ===
-// Imposta il tuo numero e API key su callmebot.com (gratis)
-$wa_phone  = getSetting('whatsapp_phone', '');   // es. 393893917932
-$wa_apikey = getSetting('whatsapp_apikey', '');   // da callmebot.com
-
-if ($wa_phone && $wa_apikey) {
-    $wa_msg = urlencode("🎨 NUOVO PREVENTIVO!\nDa: $nome\nTel: $tel\nTipo: $tipo\nMQ: $mq\nMsg: $msg");
-    $wa_url = "https://api.callmebot.com/whatsapp.php?phone={$wa_phone}&text={$wa_msg}&apikey={$wa_apikey}";
-
-    $ch = curl_init($wa_url);
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    curl_setopt($ch, CURLOPT_TIMEOUT, 10);
-    curl_exec($ch);
-    curl_close($ch);
-}
-
-jsonResponse(['success' => true, 'id' => $id, 'message' => 'Preventivo inviato! Ti contatteremo presto.']);
+notifyNewQuote($id, $text, $data);
+jsonResponse(['success'=>true, 'id'=>$id]);
