@@ -23,7 +23,7 @@ try {
     foreach ($data['sections'] as $key => $html) {
         $key = preg_replace('/[^a-z0-9_]/', '', strtolower($key));
         if (!$key) continue;
-        saveContentSection($key, $html, (int)$_SESSION['admin_user_id']);
+        saveContentSection($key, clean_html((string)$html), (int)$_SESSION['admin_user_id']);
         $saved++;
     }
     echo json_encode(['success'=>true,'saved'=>$saved]);

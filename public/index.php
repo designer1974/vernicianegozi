@@ -13,6 +13,7 @@ $gallery  = getGallery();
 $videos   = getVideos();
 $services = getServices();
 $reviews  = getReviews();
+$team     = getDB()->query("SELECT full_name, role, photo, verified, vat_number FROM workers WHERE is_active=1 AND show_public=1 ORDER BY sort_order, id")->fetchAll();
 $isEditor = isAdminLoggedIn();
 
 $accentColor   = $settings['accent_color']   ?? '#F5C518';
@@ -101,6 +102,21 @@ nav.scrolled{background:rgba(13,27,42,1);box-shadow:0 2px 20px rgba(0,0,0,0.3);}
   transition:transform 0.15s,box-shadow 0.15s,background 0.15s!important;
 }
 .nav-cta::after{display:none!important;}
+.nav-login{border:1px solid rgba(255,255,255,0.25);border-radius:7px;margin-left:0.25rem;}
+.nav-login::after{display:none!important;}
+/* SQUADRA */
+.team-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1.5rem;margin-top:2.5rem;}
+.team-card{background:var(--white);border:1px solid #E3E6EA;border-radius:10px;overflow:hidden;}
+.team-photo{aspect-ratio:4/5;background:var(--primary);display:flex;align-items:center;justify-content:center;color:var(--accent);font-family:'Barlow Condensed',sans-serif;font-size:3.5rem;font-weight:800;}
+.team-photo img{width:100%;height:100%;object-fit:cover;display:block;}
+.team-body{padding:1rem 1.1rem 1.2rem;}
+.team-name{font-weight:700;font-size:1.05rem;}
+.team-role{color:var(--grey);font-size:0.88rem;margin-bottom:0.6rem;}
+.team-badges{display:flex;flex-wrap:wrap;gap:0.35rem;}
+.team-badge{font-size:0.72rem;font-weight:700;padding:3px 8px;border-radius:4px;background:#E8F6EE;color:#17663D;}
+.team-proof{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin-top:2rem;}
+.team-proof div{border-left:3px solid var(--accent);padding:0.25rem 0 0.25rem 1rem;font-size:0.92rem;color:#3A4350;}
+.team-proof b{display:block;color:var(--primary);font-size:1rem;}
 .nav-cta:hover{transform:translateY(-2px)!important;box-shadow:0 6px 18px rgba(245,197,24,0.35)!important;}
 
 /* Hamburger */
@@ -796,10 +812,14 @@ footer{background:var(--primary);border-top:1px solid rgba(255,255,255,0.08);pad
     <a href="#servizi">Servizi</a>
     <a href="#video">Video</a>
     <a href="#lavori">Prima &amp; Dopo</a>
+    <a href="#squadra">Squadra</a>
     <a href="#recensioni">Recensioni</a>
     <a href="#b2b">Aziende</a>
     <a href="#preventivo">Preventivo</a>
-    <?php if ($isEditor): ?>
+    <?php if (!$isEditor): ?>
+    <a href="/admin/login.php" class="nav-login" title="Area riservata">Accedi</a>
+    <?php else: ?>
+    <a href="/admin/" class="nav-login">Dashboard</a>
     <button onclick="toggleEditMode(true)" style="background:rgba(255,255,255,0.1);color:white;border:1px solid rgba(255,255,255,0.25);padding:0.4rem 0.9rem;border-radius:6px;font-weight:600;cursor:pointer;font-size:0.8rem;margin-left:0.25rem;">✏️ Modifica</button>
     <?php endif; ?>
     <a href="#preventivo" class="nav-cta">Preventivo gratis</a>
@@ -816,17 +836,21 @@ footer{background:var(--primary);border-top:1px solid rgba(255,255,255,0.08);pad
     <a href="#servizi"    onclick="closeDrawer()"><span class="link-icon">🖌</span> Servizi</a>
     <a href="#video"      onclick="closeDrawer()"><span class="link-icon">🎬</span> I nostri video</a>
     <a href="#lavori"     onclick="closeDrawer()"><span class="link-icon">🔄</span> Prima &amp; Dopo</a>
+    <a href="#squadra"    onclick="closeDrawer()"><span class="link-icon">👷</span> La squadra</a>
     <a href="#recensioni" onclick="closeDrawer()"><span class="link-icon">⭐</span> Recensioni</a>
     <a href="#b2b"        onclick="closeDrawer()"><span class="link-icon">🏢</span> Aziende B2B</a>
     <a href="#orari"      onclick="closeDrawer()"><span class="link-icon">🕐</span> Orari</a>
     <a href="#preventivo" onclick="closeDrawer()"><span class="link-icon">📍</span> Zone coperte</a>
     <?php if ($isEditor): ?>
     <a href="#" onclick="toggleEditMode(true);closeDrawer();return false;"><span class="link-icon">✏️</span> Modalità modifica</a>
+    <a href="/admin/"><span class="link-icon">📊</span> Dashboard</a>
+    <?php else: ?>
+    <a href="/admin/login.php"><span class="link-icon">🔐</span> Accedi</a>
     <?php endif; ?>
   </div>
   <a href="#preventivo" class="drawer-cta" onclick="closeDrawer()">📄 Preventivo gratuito</a>
   <div class="drawer-tel">
-    Chiamaci ora: <a href="tel:+393893917932">+39 389 391 7932</a>
+    Chiamaci ora: <a href="tel:<?= h(preg_replace('/[^+\d]/', '', $settings['site_phone'] ?? '')) ?>"><?= h($settings['site_phone'] ?? '') ?></a>
   </div>
 </div>
 
@@ -914,17 +938,9 @@ footer{background:var(--primary);border-top:1px solid rgba(255,255,255,0.08);pad
   <?php endif; ?>
 
   <div class="hero-content">
-    <p class="hero-eyebrow"><span class="eyebrow-dot"></span>Verniciatura professionale verificata</p>
-    <h1 class="wysiwyg-editable" data-section="hero_h1">
-      Il tuo negozio
-      <em>rifatto</em>
-      in una notte
-    </h1>
-    <p class="hero-sub wysiwyg-editable" data-section="hero_sub">
-      Squadre da 3 a 6 imbianchini esperti — verificati con documento e riconoscimento facciale, tutti con partita IVA.
-      Entrano quando chiudi, escono prima che apri. Zero problemi, zero remore.
-      Ferrara e provincia — preventivo gratuito.
-    </p>
+    <p class="hero-eyebrow"><span class="eyebrow-dot"></span><?= editable('span', 'hero_eyebrow') ?></p>
+    <?= editable('h1', 'hero_h1') ?>
+    <?= editable('p', 'hero_sub', 'hero-sub') ?>
     <div class="hero-actions">
       <a href="#preventivo" class="btn-primary"><i data-lucide="file-text" style="width:18px;height:18px;"></i> Preventivo gratuito</a>
       <a href="tel:<?= h($settings['site_phone'] ?? '') ?>" class="btn-ghost"><i data-lucide="phone" style="width:18px;height:18px;"></i> Chiama ora</a>
@@ -940,8 +956,8 @@ footer{background:var(--primary);border-top:1px solid rgba(255,255,255,0.08);pad
 <!-- STATS -->
 <div class="stats-bar">
   <div class="stat-item">
-    <div class="stat-num">24/7</div>
-    <div class="stat-lbl">Mai chiusi — anche stanotte</div>
+    <div class="stat-num">7/7</div>
+    <div class="stat-lbl">Anche la domenica</div>
   </div>
   <div class="stat-item">
     <div class="stat-num">3–6</div>
@@ -966,8 +982,8 @@ footer{background:var(--primary);border-top:1px solid rgba(255,255,255,0.08);pad
       <?php foreach ($services as $s): ?>
       <div class="serv-card" tabindex="0" role="article">
         <div class="serv-icon"><?= h($s['icon']) ?></div>
-        <div class="serv-title wysiwyg-editable" data-section="serv_<?= $s['id'] ?>_title"><?= h($s['title']) ?></div>
-        <p class="serv-desc wysiwyg-editable" data-section="serv_<?= $s['id'] ?>_desc"><?= h($s['description']) ?></p>
+        <?= editable('div', 'serv_'.$s['id'].'_title', 'serv-title', h($s['title'])) ?>
+        <?= editable('p', 'serv_'.$s['id'].'_desc', 'serv-desc', h($s['description'])) ?>
         <?php if ($s['badge']): ?><span class="serv-badge"><?= h($s['badge']) ?></span><?php endif; ?>
       </div>
       <?php endforeach; ?>
@@ -979,7 +995,7 @@ footer{background:var(--primary);border-top:1px solid rgba(255,255,255,0.08);pad
 <section class="section" id="video" style="background:var(--primary);">
   <div class="section-inner">
     <h2 class="section-title" style="color:white;">I nostri lavori <span style="color:var(--accent);">in video</span></h2>
-    <p class="section-sub">Guarda le nostre squadre al lavoro — trasformazioni in time-lapse, interventi notturni, risultati reali.</p>
+    <p class="section-sub">Guarda le nostre squadre al lavoro — trasformazioni in time-lapse, interventi a negozio chiuso, risultati reali.</p>
     <?php if (!empty($videos)): ?>
     <div class="video-grid">
       <?php foreach ($videos as $v): ?>
@@ -995,11 +1011,11 @@ footer{background:var(--primary);border-top:1px solid rgba(255,255,255,0.08);pad
     <div class="video-grid">
       <?php $vids = [
         ['img'=>'3747132','title'=>'Negozio abbigliamento — Ferrara centro'],
-        ['img'=>'941861','title'=>'Bar — time-lapse notturno'],
+        ['img'=>'941861','title'=>'Bar — time-lapse a locale chiuso'],
         ['img'=>'1181396','title'=>'Ufficio open space — 6 ore'],
         ['img'=>'1884581','title'=>'Boutique — restyling completo'],
         ['img'=>'3993449','title'=>'Salone parrucchiere'],
-        ['img'=>'356040','title'=>'Farmacia — verniciatura notturna'],
+        ['img'=>'356040','title'=>'Farmacia — verniciatura di domenica'],
       ]; foreach ($vids as $v): ?>
       <div class="video-card">
         <img src="https://images.pexels.com/photos/<?= $v['img'] ?>/pexels-photo-<?= $v['img'] ?>.jpeg?auto=compress&cs=tinysrgb&w=600" alt="<?= h($v['title']) ?>">
@@ -1107,7 +1123,42 @@ footer{background:var(--primary);border-top:1px solid rgba(255,255,255,0.08);pad
   </div>
 </section>
 
+<!-- SQUADRA -->
+<section class="section" id="squadra">
+  <div class="section-inner">
+    <?= editable('h2', 'team_title', 'section-title') ?>
+    <?= editable('p', 'team_sub', 'section-sub') ?>
+    <div class="team-proof">
+      <div><b>Documento verificato</b>Ogni imbianchino è identificato con documento d'identità.</div>
+      <div><b>Riconoscimento facciale</b>Il volto viene confrontato con il documento prima di entrare in squadra.</div>
+      <div><b>Partita IVA</b>Tutti lavorano con partita IVA e fattura regolare.</div>
+      <div><b>Squadre da 3 a 6</b>Più persone, meno ore: il lavoro finisce prima che riapri.</div>
+    </div>
+    <?php if ($team): ?>
+    <div class="team-grid">
+      <?php foreach ($team as $w):
+        $parts = preg_split('/\s+/', trim($w['full_name']));
+        $shown = $parts[0].(isset($parts[1]) ? ' '.mb_substr($parts[1], 0, 1).'.' : '');
+        $ini = mb_strtoupper(mb_substr($parts[0], 0, 1).(isset($parts[1]) ? mb_substr($parts[1], 0, 1) : '')); ?>
+      <div class="team-card">
+        <div class="team-photo"><?php if ($w['photo']): ?><img src="/uploads/team/<?= h($w['photo']) ?>" alt="<?= h($shown) ?>" loading="lazy"><?php else: ?><?= h($ini) ?><?php endif; ?></div>
+        <div class="team-body">
+          <div class="team-name"><?= h($shown) ?></div>
+          <div class="team-role"><?= h($w['role'] ?: 'Imbianchino') ?></div>
+          <div class="team-badges">
+            <?php if ($w['verified']): ?><span class="team-badge">✓ Identità verificata</span><?php endif; ?>
+            <?php if ($w['vat_number']): ?><span class="team-badge">✓ Partita IVA</span><?php endif; ?>
+          </div>
+        </div>
+      </div>
+      <?php endforeach; ?>
+    </div>
+    <?php endif; ?>
+  </div>
+</section>
+
 <!-- RECENSIONI -->
+<?php if ($reviews): ?>
 <section class="section" id="recensioni" style="background:var(--grey-light);">
   <div class="section-inner">
     <h2 class="section-title">Cosa dicono i clienti</h2>
@@ -1128,14 +1179,16 @@ footer{background:var(--primary);border-top:1px solid rgba(255,255,255,0.08);pad
       <?php endforeach; ?>
     </div>
     <div class="rec-rating-bar">
-      <div class="rec-rating-num">4.9</div>
+      <?php $avg = array_sum(array_column($reviews, 'stars')) / count($reviews); ?>
+      <div class="rec-rating-num"><?= number_format($avg, 1, ',', '') ?></div>
       <div>
-        <div class="rec-stars-big">★★★★★</div>
-        <div class="rec-rating-sub">Basato su <?= count($reviews) * 14 + 3 ?> recensioni verificate</div>
+        <div class="rec-stars-big"><?= str_repeat('★', (int)round($avg)) ?></div>
+        <div class="rec-rating-sub">Media di <?= count($reviews) ?> recension<?= count($reviews) === 1 ? 'e' : 'i' ?> dei nostri clienti</div>
       </div>
     </div>
   </div>
 </section>
+<?php endif; ?>
 
 <!-- B2B -->
 <section class="section" id="b2b">
@@ -1177,9 +1230,9 @@ footer{background:var(--primary);border-top:1px solid rgba(255,255,255,0.08);pad
         ['Rasatura pareti',false],['Stucco veneziano',false],['Cartongesso e lisciatura',false],
         ['Vernice lavabile',false],['Vernice antimuffa',false],['Pittura a rullo',false],
         ['Trattamento pareti umide',false],['Verniciatura capannoni',false],['Pavimenti epossidici',false],
-        ['Pittura bar e ristoranti',false],['Tinteggiatura hotel',false],['Lavori notturni',false],
+        ['Pittura bar e ristoranti',false],['Tinteggiatura hotel',false],['Lavori di domenica',false],
         ['Lavori weekend',false],['Squadra imbianchini',false],['Verniciatore Cento',false],
-        ['Pitturare negozio veloce',false],['Verniciatura in una notte',false],
+        ['Pitturare negozio veloce',false],['Verniciatura a negozio chiuso',false],
         ['Colori pareti negozio',false],['Consulenza colori gratuita',false],
         ['Finitura opaca satinata',false],['Trattamento antigraffio',false],
         ['Preventivo gratuito',false],['Imbianchino con partita IVA',true],
@@ -1193,12 +1246,12 @@ footer{background:var(--primary);border-top:1px solid rgba(255,255,255,0.08);pad
 <!-- ORARI -->
 <section class="section" id="orari">
   <div class="section-inner">
-    <h2 class="section-title">Lavoriamo quando tu non puoi</h2>
-    <p class="section-sub">365 giorni l'anno, 24 ore su 24. Scegli l'orario che fa meno danni alla tua attività.</p>
+    <?= editable('h2', 'orari_title', 'section-title') ?>
+    <?= editable('p', 'orari_sub', 'section-sub') ?>
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;">
       <?php $orari = [
-        ['Intervento notturno','22:00 → 06:00','Squadra da 3–6 persone. Prima che il cliente apra, noi abbiamo già finito.', true,'Più scelto'],
-        ['Weekend completo','Sab + Dom','48 ore continue per grandi lavori. Interi locali, trattamenti completi.', false,null],
+        ['A negozio chiuso','Dopo la chiusura','Squadra da 3–6 persone. Entriamo quando chiudi, quando riapri abbiamo già finito.', true,'Più scelto'],
+        ['Di domenica','Dom','Il giorno di chiusura diventa il giorno dei lavori: lunedì riapri con il locale rinnovato.', false,null],
         ['Orario concordato','Su misura','Hai esigenze particolari? Organizziamo intorno alla tua agenda.', false,null],
       ]; foreach ($orari as $o): ?>
       <div style="border:1.5px solid <?= $o[3] ? 'var(--accent)' : 'var(--grey-light)' ?>;padding:2rem 1.75rem;border-radius:8px;position:relative;background:<?= $o[3] ? '#FEFCE8' : 'white' ?>;">
@@ -1232,7 +1285,7 @@ footer{background:var(--primary);border-top:1px solid rgba(255,255,255,0.08);pad
     <div class="prev-layout">
       <div>
         <h2 class="section-title">Preventivo<br>gratuito</h2>
-        <p style="color:var(--grey);font-size:0.95rem;margin-bottom:1.5rem;">Nessun impegno. Risposta entro 2 ore (anche di notte) con un prezzo fisso senza sorprese.</p>
+        <p style="color:var(--grey);font-size:0.95rem;margin-bottom:1.5rem;"><?= content('quote_intro') ?></p>
         <ul class="prev-bullets">
           <?php $bullets = ['Risposta entro 2 ore, anche nei weekend','Prezzo fisso concordato prima di iniziare','Nessun costo di sopralluogo','Puoi mandare le foto via WhatsApp','Fattura con P.IVA, detraibile','Garanzia scritta sul lavoro eseguito']; foreach ($bullets as $b): ?>
           <li><?= h($b) ?></li>
@@ -1272,7 +1325,7 @@ footer{background:var(--primary);border-top:1px solid rgba(255,255,255,0.08);pad
             <label>Orario preferito</label>
             <select name="schedule_pref" required>
               <option value="" disabled selected>Quando preferisci?</option>
-              <option>Notte (22:00 – 06:00)</option><option>Weekend completo</option>
+              <option>Dopo la chiusura del negozio</option><option>Domenica</option><option>Weekend completo</option>
               <option>Giorno feriale</option><option>Da concordare</option>
             </select>
           </div>
@@ -1291,7 +1344,7 @@ footer{background:var(--primary);border-top:1px solid rgba(255,255,255,0.08);pad
     <div class="footer-top">
       <div class="footer-brand">
         <a href="#" class="nav-logo">Vernicia<span>Negozi</span>.it</a>
-        <p>La piattaforma di imbianchini verificati per negozi e piccole imprese. Lavoriamo di notte, 24/24, con identità verificata e partita IVA.</p>
+        <?= editable('p', 'footer_about') ?>
       </div>
       <div class="footer-col">
         <h4>Servizi</h4>
@@ -1314,7 +1367,7 @@ footer{background:var(--primary);border-top:1px solid rgba(255,255,255,0.08);pad
           <li><a href="https://wa.me/<?= h($settings['site_whatsapp'] ?? '') ?>">💬 WhatsApp 24h</a></li>
           <li><a href="mailto:<?= h($settings['site_email'] ?? '') ?>">✉ <?= h($settings['site_email'] ?? '') ?></a></li>
           <li>📍 Ferrara e provincia</li>
-          <li><a href="/admin/">⚙ Admin</a></li>
+          <li><a href="/admin/login.php">🔐 Area riservata</a></li>
         </ul>
       </div>
     </div>
@@ -1685,6 +1738,7 @@ function changeFontSize(dir){
   span.style.fontSize=(curSize+(dir*2))+'px';
   range.surroundContents(span);
 }
+if(new URLSearchParams(location.search).has('edit'))document.addEventListener('DOMContentLoaded',()=>toggleEditMode(true));
 function saveAllEdits(){
   const sections={};
   editables.forEach(el=>{
