@@ -949,7 +949,7 @@ footer{background:var(--primary);border-top:1px solid rgba(255,255,255,0.08);pad
 
 <!-- SLIDER LAVORI -->
 <?php if ($slides): ?>
-<section class="works" id="lavori-slider" aria-roledescription="carosello" aria-label="I nostri lavori">
+<section class="works" id="lavori-slider" data-seconds="<?= max(2, min(30, (int)($settings['slider_seconds'] ?? 4))) ?>" aria-roledescription="carosello" aria-label="I nostri lavori">
   <div class="works-track" id="worksTrack">
     <?php foreach ($slides as $i => $sl):
       $src = str_starts_with($sl['image_path'], '/') ? $sl['image_path'] : '/uploads/'.$sl['image_path'];
@@ -1574,7 +1574,8 @@ function switchHero(type,on){
       s.querySelectorAll('a,button').forEach(el=>el.tabIndex=i===cur?0:-1);});
     dots.forEach((d,i)=>d.classList.toggle('on',i===cur));
   }
-  function play(){if(reduce)return;stop();timer=setInterval(()=>go(cur+1),7000);}
+  const secs=parseInt(document.getElementById('lavori-slider').dataset.seconds,10)||4;
+  function play(){if(reduce)return;stop();timer=setInterval(()=>go(cur+1),secs*1000);}
   function stop(){clearInterval(timer);}
   document.getElementById('worksPrev').onclick=()=>{go(cur-1);play();};
   document.getElementById('worksNext').onclick=()=>{go(cur+1);play();};
@@ -1584,8 +1585,7 @@ function switchHero(type,on){
   track.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY;stop();},{passive:true});
   track.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;
     if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))go(cur+(dx<0?1:-1));x0=null;play();});
-  track.addEventListener('mouseenter',stop);track.addEventListener('mouseleave',play);
-  track.addEventListener('focusin',stop);
+  track.addEventListener('focusin',stop);track.addEventListener('focusout',play);
   document.addEventListener('keydown',e=>{if(!track.matches(':hover'))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1);});
   go(0);play();
 })();

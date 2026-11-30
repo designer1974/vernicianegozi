@@ -2,7 +2,7 @@
 require_once __DIR__.'/_inc.php';
 requireAdmin();
 $db = getDB();
-$KEYS = ['site_phone','site_whatsapp','site_email','notify_email','whatsapp_notify','hero_mode','accent_color','accent_color2','primary_color','nav_hover_color'];
+$KEYS = ['slider_seconds','site_phone','site_whatsapp','site_email','notify_email','whatsapp_notify','hero_mode','accent_color','accent_color2','primary_color','nav_hover_color'];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     check_csrf();
@@ -55,6 +55,7 @@ admin_head('Impostazioni', 'impostazioni');
   <div class="f"><label>Sfondo del titolo in alto</label><select name="hero_mode">
     <option value="video" <?= ($s['hero_mode'] ?? '') === 'video' ? 'selected' : '' ?>>Video (se ne hai caricato uno)</option>
     <option value="slideshow" <?= ($s['hero_mode'] ?? '') === 'slideshow' ? 'selected' : '' ?>>Foto fissa</option></select></div>
+  <div class="f"><label>Slider lavori: secondi per slide</label><input type="number" name="slider_seconds" min="2" max="30" value="<?= $v('slider_seconds', '4') ?>"></div>
   <div class="f"><label>Colore principale</label><input type="color" name="accent_color" value="<?= $v('accent_color', '#F5C518') ?>"></div>
   <div class="f"><label>Colore secondario</label><input type="color" name="accent_color2" value="<?= $v('accent_color2', '#F5A623') ?>"></div>
   <div class="f"><label>Sfondo scuro</label><input type="color" name="primary_color" value="<?= $v('primary_color', '#0D1B2A') ?>"></div>
