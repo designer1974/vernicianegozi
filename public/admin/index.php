@@ -28,7 +28,7 @@ $rows = $st->fetchAll();
 $maxId = (int)$db->query("SELECT COALESCE(MAX(id),0) FROM quotes")->fetchColumn();
 $counts = $db->query("SELECT status, COUNT(*) c FROM quotes GROUP BY status")->fetchAll(PDO::FETCH_KEY_PAIR);
 
-admin_head('Preventivi', 'index');
+admin_head('Richieste dal sito', 'index');
 ?>
 <div class="alarm" id="alarmBox">
   <i data-lucide="bell-ring"></i>
@@ -69,7 +69,7 @@ admin_head('Preventivi', 'index');
     <textarea name="admin_notes" placeholder="Note interne (il cliente non le vede)" style="min-height:60px;margin-top:6px"><?= h($r['admin_notes']) ?></textarea>
     <div class="row" style="margin-top:6px"><button class="btn sm" name="do" value="save">Salva</button>
     <button class="btn sm danger" name="do" value="delete" onclick="return confirm('Eliminare il preventivo #<?= $r['id'] ?>? Non si può annullare.')">Elimina</button>
-    <a class="btn sm ghost" href="/fattura.php?quote=<?= $r['id'] ?>" target="_blank">Fattura</a>
+    <a class="btn sm ghost" href="/admin/documento.php?new=preventivo&quote=<?= $r['id'] ?>">Fai preventivo</a>
     <a class="btn sm ghost" href="/admin/simulatore.php?quote=<?= $r['id'] ?>&name=<?= rawurlencode($r['name']) ?>&phone=<?= rawurlencode($r['phone']) ?>">Simulatore</a></div>
   </form></td>
 </tr>

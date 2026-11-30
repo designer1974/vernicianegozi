@@ -4,6 +4,7 @@ if (!defined('DB_HOST')) require_once __DIR__.'/../config/config.php';
 require_once __DIR__.'/../config/database.php';
 require_once __DIR__.'/content.php';
 require_once __DIR__.'/ai.php';
+require_once __DIR__.'/docs.php';
 
 function getSetting(string $key, string $default = ''): string {
     $db = getDB();

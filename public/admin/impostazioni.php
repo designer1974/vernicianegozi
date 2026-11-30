@@ -2,7 +2,7 @@
 require_once __DIR__.'/_inc.php';
 requireAdmin();
 $db = getDB();
-$KEYS = ['google_site_verification','google_business_url','facebook_url','instagram_url','slider_seconds','site_phone','site_whatsapp','site_email','notify_email','whatsapp_notify','hero_mode','accent_color','accent_color2','primary_color','nav_hover_color'];
+$KEYS = ['company_name','company_owner','company_address','company_vat','company_cf','company_iban','company_regime','doc_footer','doc_payment_terms','doc_notes_default','default_vat','google_site_verification','google_business_url','facebook_url','instagram_url','slider_seconds','site_phone','site_whatsapp','site_email','notify_email','whatsapp_notify','hero_mode','accent_color','accent_color2','primary_color','nav_hover_color'];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     check_csrf();
@@ -10,6 +10,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($do === 'settings') {
         foreach ($KEYS as $k) if (isset($_POST[$k])) setSetting($k, trim($_POST[$k]));
         back('Impostazioni salvate.');
+    }
+    if ($do === 'logo') {
+        try { if ($f = store_upload('logo', 'brand', ['png','jpg','jpeg','webp'])) setSetting('company_logo', $f); }
+        catch (RuntimeException $e) { back($e->getMessage()); }
+        if (isset($_POST['remove_logo'])) setSetting('company_logo', '');
+        back('Logo aggiornato.');
     }
     if ($do === 'ai') {
         if (trim($_POST['gemini_api_key'] ?? '') !== '') setSetting('gemini_api_key', trim($_POST['gemini_api_key']));
@@ -46,6 +52,23 @@ admin_head('Impostazioni', 'impostazioni');
   <div class="f"><label>WhatsApp (con prefisso, es. 393510514272)</label><input type="text" name="site_whatsapp" value="<?= $v('site_whatsapp') ?>"></div>
   <div class="f"><label>Email</label><input type="email" name="site_email" value="<?= $v('site_email') ?>"></div>
 </div></div>
+
+<div class="card" id="azienda"><h2>Dati azienda (per preventivi e fatture)</h2><div class="grid">
+  <div class="f"><label>Nome attività</label><input type="text" name="company_name" value="<?= $v('company_name', 'VerniciaNegozi.it') ?>"></div>
+  <div class="f"><label>Titolare</label><input type="text" name="company_owner" value="<?= $v('company_owner') ?>"></div>
+  <div class="f"><label>Partita IVA</label><input type="text" name="company_vat" value="<?= $v('company_vat') ?>"></div>
+  <div class="f"><label>Codice fiscale</label><input type="text" name="company_cf" value="<?= $v('company_cf') ?>"></div>
+  <div class="f"><label>IBAN</label><input type="text" name="company_iban" value="<?= $v('company_iban') ?>"></div>
+  <div class="f"><label>IVA predefinita</label><select name="default_vat"><?php foreach (VAT_RATES as $r => $l): ?><option value="<?= $r ?>" <?= ($s['default_vat'] ?? '22') === $r ? 'selected' : '' ?>><?= $l ?></option><?php endforeach; ?></select></div>
+</div>
+  <div class="f"><label>Indirizzo sede</label><textarea name="company_address" style="min-height:60px"><?= $v('company_address', 'Ferrara (FE)') ?></textarea></div>
+  <div class="grid">
+  <div class="f"><label>Pagamento predefinito</label><input type="text" name="doc_payment_terms" value="<?= $v('doc_payment_terms', 'Saldo a fine lavori') ?>"></div></div>
+  <div class="f"><label>Note predefinite nei preventivi</label><textarea name="doc_notes_default"><?= $v('doc_notes_default') ?></textarea></div>
+  <div class="f"><label>Dicitura regime fiscale (es. forfettario)</label><textarea name="company_regime" style="min-height:60px" placeholder="es. Operazione effettuata ai sensi dell'art. 1, commi 54-89, L. 190/2014 – regime forfettario"><?= $v('company_regime') ?></textarea>
+    <div class="hint">Se sei in regime forfettario metti IVA 0% e la dicitura corretta: chiedi conferma al tuo commercialista.</div></div>
+  <div class="f"><label>Piè di pagina dei documenti</label><input type="text" name="doc_footer" value="<?= $v('doc_footer') ?>"></div>
+</div>
 
 <div class="card"><h2>Google e social</h2><div class="grid">
   <div class="f"><label>Codice verifica Google Search Console</label><input type="text" name="google_site_verification" value="<?= $v('google_site_verification') ?>" placeholder="es. abc123XYZ...">
@@ -89,6 +112,13 @@ admin_head('Impostazioni', 'impostazioni');
   </div>
   <div class="f"><label>Testo</label><input type="text" name="description" value="<?= h($promo['description'] ?? '') ?>" placeholder="Prenota entro fine mese"></div>
   <button class="btn">Salva promozione</button>
+</form>
+
+<form method="post" class="card" enctype="multipart/form-data"><?= csrf_field() ?><input type="hidden" name="do" value="logo">
+  <h2>Logo</h2>
+  <?php if (!empty($s['company_logo'])): ?><img src="/uploads/brand/<?= h($s['company_logo']) ?>" alt="Logo" style="max-height:70px;display:block;margin-bottom:10px"><?php endif; ?>
+  <div class="f"><input type="file" name="logo" accept="image/png,image/jpeg,image/webp"><div class="hint">Meglio PNG con sfondo trasparente. Compare in alto su preventivi e fatture.</div></div>
+  <div class="row"><button class="btn">Carica logo</button><?php if (!empty($s['company_logo'])): ?><button class="btn danger" name="remove_logo" value="1">Togli logo</button><?php endif; ?></div>
 </form>
 
 <form method="post" class="card" id="ai"><?= csrf_field() ?><input type="hidden" name="do" value="ai">

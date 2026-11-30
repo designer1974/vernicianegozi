@@ -3,3 +3,4 @@ Allow: /
 Disallow: /admin/
 Sitemap: https://vernicianegozi.it/sitemap.xml
 Disallow: /proposta.php
+Disallow: /doc.php
