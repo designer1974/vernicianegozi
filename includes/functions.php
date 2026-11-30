@@ -3,6 +3,7 @@
 if (!defined('DB_HOST')) require_once __DIR__.'/../config/config.php';
 require_once __DIR__.'/../config/database.php';
 require_once __DIR__.'/content.php';
+require_once __DIR__.'/ai.php';
 
 function getSetting(string $key, string $default = ''): string {
     $db = getDB();
@@ -136,25 +137,25 @@ function saveQuote(array $data): int {
     return (int)$db->lastInsertId();
 }
 
-function notifyNewQuote(int $id, string $text, array $data): void {
-    // EMAIL
+/** Email + WhatsApp all'amministratore */
+function notifyAdmin(string $subject, string $text, string $replyTo = ''): void {
     $to = getSetting('notify_email', ADMIN_EMAIL);
     if ($to) {
-        $headers = "From: VerniciaNegozi <noreply@vernicianegozi.it>\r\n"
-                 . ($data['email'] ? "Reply-To: {$data['email']}\r\n" : '')
-                 . "Content-Type: text/plain; charset=UTF-8\r\n";
-        @mail($to, '=?UTF-8?B?'.base64_encode("Nuovo preventivo #$id da {$data['name']}").'?=', $text, $headers);
+        $headers = "From: VerniciaNegozi <noreply@vernicianegozi.it>\r\n".($replyTo ? "Reply-To: $replyTo\r\n" : '')."Content-Type: text/plain; charset=UTF-8\r\n";
+        @mail($to, '=?UTF-8?B?'.base64_encode($subject).'?=', $text, $headers);
     }
-    // WHATSAPP (CallMeBot) - uno o piu numeri: "39333...:APIKEY, 39351...:APIKEY"
     foreach (array_filter(array_map('trim', explode(',', getSetting('whatsapp_notify', '')))) as $pair) {
         [$phone, $key] = array_pad(explode(':', $pair, 2), 2, '');
         $phone = preg_replace('/\D/', '', $phone);
         if (!$phone || !$key) continue;
-        $url = 'https://api.callmebot.com/whatsapp.php?phone='.$phone.'&apikey='.urlencode(trim($key)).'&text='.urlencode($text);
-        $ch = curl_init($url);
+        $ch = curl_init('https://api.callmebot.com/whatsapp.php?phone='.$phone.'&apikey='.urlencode(trim($key)).'&text='.urlencode($text));
         curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER=>true, CURLOPT_TIMEOUT=>8]);
         curl_exec($ch); curl_close($ch);
     }
+}
+
+function notifyNewQuote(int $id, string $text, array $data): void {
+    notifyAdmin("Nuovo preventivo #$id da {$data['name']}", $text, $data['email'] ?? '');
 }
 
 function h(?string $str): string {

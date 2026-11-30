@@ -11,6 +11,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         foreach ($KEYS as $k) if (isset($_POST[$k])) setSetting($k, trim($_POST[$k]));
         back('Impostazioni salvate.');
     }
+    if ($do === 'ai') {
+        if (trim($_POST['gemini_api_key'] ?? '') !== '') setSetting('gemini_api_key', trim($_POST['gemini_api_key']));
+        if (isset($_POST['remove_key'])) setSetting('gemini_api_key', '');
+        setSetting('gemini_model', in_array($_POST['gemini_model'] ?? '', ['gemini-3-pro-image-preview','gemini-3.1-flash-image-preview'], true) ? $_POST['gemini_model'] : 'gemini-3-pro-image-preview');
+        back('Impostazioni intelligenza artificiale salvate.');
+    }
     if ($do === 'promo') {
         setSetting('promo_active', isset($_POST['promo_active']) ? '1' : '0');
         $p = $db->query("SELECT id FROM promotions WHERE is_featured=1 ORDER BY id DESC LIMIT 1")->fetchColumn();
@@ -75,6 +81,18 @@ admin_head('Impostazioni', 'impostazioni');
   </div>
   <div class="f"><label>Testo</label><input type="text" name="description" value="<?= h($promo['description'] ?? '') ?>" placeholder="Prenota entro fine mese"></div>
   <button class="btn">Salva promozione</button>
+</form>
+
+<form method="post" class="card" id="ai"><?= csrf_field() ?><input type="hidden" name="do" value="ai">
+  <h2>Intelligenza artificiale (Simulatore lavori)</h2>
+  <div class="f"><label>Chiave di Google (Gemini API)</label>
+    <input type="password" name="gemini_api_key" autocomplete="off" placeholder="<?= ($s['gemini_api_key'] ?? '') !== '' ? 'Chiave inserita ✓ (scrivi qui solo per cambiarla)' : 'Incolla qui la chiave' ?>">
+    <div class="hint">Come averla: apri <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a> con il tuo account Google → <b>Create API key</b> → copiala e incollala qui. Per creare immagini Google chiede di attivare la fatturazione (paghi solo le immagini create). La chiave resta solo sul server e non la mostriamo mai.</div></div>
+  <div class="f"><label>Qualità</label><select name="gemini_model">
+    <option value="gemini-3-pro-image-preview" <?= ($s['gemini_model'] ?? '') !== 'gemini-3.1-flash-image-preview' ? 'selected' : '' ?>>Nano Banana Pro: la migliore (circa 0,13 $ per immagine)</option>
+    <option value="gemini-3.1-flash-image-preview" <?= ($s['gemini_model'] ?? '') === 'gemini-3.1-flash-image-preview' ? 'selected' : '' ?>>Nano Banana 2: più veloce ed economica (circa 0,07 $)</option></select></div>
+  <p class="hint">Immagini create finora: <b><?= (int)($s['ai_images_count'] ?? 0) ?></b></p>
+  <div class="row"><button class="btn">Salva</button><?php if (($s['gemini_api_key'] ?? '') !== ''): ?><button class="btn danger" name="remove_key" value="1" onclick="return confirm('Togliere la chiave?')">Togli chiave</button><?php endif; ?></div>
 </form>
 
 <form method="post" class="card"><?= csrf_field() ?><input type="hidden" name="do" value="password">

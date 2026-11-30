@@ -42,7 +42,7 @@ function store_upload(string $field, string $sub, array $ext): ?string {
 
 function admin_head(string $title, string $active): void {
     requireAdmin();
-    $nav = ['index'=>['Preventivi','inbox'], 'squadra'=>['Squadra','users'], 'testi'=>['Testi del sito','type'],
+    $nav = ['index'=>['Preventivi','inbox'], 'simulatore'=>['Simulatore lavori','wand-sparkles'], 'squadra'=>['Squadra','users'], 'testi'=>['Testi del sito','type'],
             'galleria'=>['Prima / dopo','images'], 'media'=>['Video e slideshow','clapperboard'],
             'servizi'=>['Servizi','brush'], 'recensioni'=>['Recensioni','star'], 'impostazioni'=>['Impostazioni','settings']];
     $new = (int)getDB()->query("SELECT COUNT(*) FROM quotes WHERE status='new'")->fetchColumn();
