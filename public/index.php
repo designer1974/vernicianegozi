@@ -810,8 +810,8 @@ footer{background:var(--primary);border-top:1px solid rgba(255,255,255,0.08);pad
   <!-- Desktop links -->
   <div class="nav-links">
     <a href="#servizi">Servizi</a>
-    <a href="#video">Video</a>
-    <a href="#lavori">Prima &amp; Dopo</a>
+    <?php if ($videos): ?><a href="#video">Video</a><?php endif; ?>
+    <?php if ($gallery): ?><a href="#lavori">Prima &amp; Dopo</a><?php endif; ?>
     <a href="#squadra">Squadra</a>
     <a href="#recensioni">Recensioni</a>
     <a href="#b2b">Aziende</a>
@@ -834,8 +834,8 @@ footer{background:var(--primary);border-top:1px solid rgba(255,255,255,0.08);pad
 <div class="nav-drawer" id="navDrawer" aria-hidden="true">
   <div class="drawer-links">
     <a href="#servizi"    onclick="closeDrawer()"><span class="link-icon">🖌</span> Servizi</a>
-    <a href="#video"      onclick="closeDrawer()"><span class="link-icon">🎬</span> I nostri video</a>
-    <a href="#lavori"     onclick="closeDrawer()"><span class="link-icon">🔄</span> Prima &amp; Dopo</a>
+    <?php if ($videos): ?><a href="#video"      onclick="closeDrawer()"><span class="link-icon">🎬</span> I nostri video</a><?php endif; ?>
+    <?php if ($gallery): ?><a href="#lavori"     onclick="closeDrawer()"><span class="link-icon">🔄</span> Prima &amp; Dopo</a><?php endif; ?>
     <a href="#squadra"    onclick="closeDrawer()"><span class="link-icon">👷</span> La squadra</a>
     <a href="#recensioni" onclick="closeDrawer()"><span class="link-icon">⭐</span> Recensioni</a>
     <a href="#b2b"        onclick="closeDrawer()"><span class="link-icon">🏢</span> Aziende B2B</a>
@@ -993,6 +993,7 @@ footer{background:var(--primary);border-top:1px solid rgba(255,255,255,0.08);pad
 </section>
 
 <!-- VIDEO GALLERY -->
+<?php if ($videos || $isEditor): ?>
 <section class="section" id="video" style="background:var(--primary);">
   <div class="section-inner">
     <h2 class="section-title" style="color:white;">I nostri lavori <span style="color:var(--accent);">in video</span></h2>
@@ -1008,62 +1009,33 @@ footer{background:var(--primary);border-top:1px solid rgba(255,255,255,0.08);pad
       <?php endforeach; ?>
     </div>
     <?php else: ?>
-    <!-- Placeholder video cards -->
-    <div class="video-grid">
-      <?php $vids = [
-        ['img'=>'3747132','title'=>'Negozio abbigliamento — Ferrara centro'],
-        ['img'=>'941861','title'=>'Bar — time-lapse a locale chiuso'],
-        ['img'=>'1181396','title'=>'Ufficio open space — 6 ore'],
-        ['img'=>'1884581','title'=>'Boutique — restyling completo'],
-        ['img'=>'3993449','title'=>'Salone parrucchiere'],
-        ['img'=>'356040','title'=>'Farmacia — verniciatura di domenica'],
-      ]; foreach ($vids as $v): ?>
-      <div class="video-card">
-        <img src="https://images.pexels.com/photos/<?= $v['img'] ?>/pexels-photo-<?= $v['img'] ?>.jpeg?auto=compress&cs=tinysrgb&w=600" alt="<?= h($v['title']) ?>">
-        <div class="video-play-btn"><div class="play-circle"><i data-lucide="play" style="width:22px;height:22px;margin-left:3px;"></i></div></div>
-        <div class="video-info"><?= h($v['title']) ?></div>
-      </div>
-      <?php endforeach; ?>
+    <div style="border:2px dashed rgba(255,255,255,0.25);border-radius:12px;padding:3rem 1.5rem;text-align:center;color:rgba(255,255,255,0.75);">
+      <p style="font-size:1.1rem;margin-bottom:1rem;">Questa sezione la vedi solo tu finché non carichi almeno un video.</p>
+      <a href="/admin/media.php" class="btn-primary">Carica un video</a>
     </div>
     <?php endif; ?>
   </div>
 </section>
+<?php endif; ?>
 
 <!-- BEFORE/AFTER GALLERY -->
+<?php if ($gallery || $isEditor): ?>
 <section class="section" id="lavori" style="background:var(--primary-mid);">
   <div class="section-inner">
     <h2 class="section-title" style="color:white;">Prima e <span style="color:var(--accent);">dopo</span></h2>
-    <p class="section-sub" style="color:rgba(255,255,255,0.55);">Trascina il cursore per vedere la trasformazione. Trascina le frecce per scorrere tra i lavori.</p>
+    <?php if (!$gallery): ?>
+    <div style="border:2px dashed rgba(255,255,255,0.25);border-radius:12px;padding:3rem 1.5rem;text-align:center;color:rgba(255,255,255,0.75);">
+      <p style="font-size:1.1rem;margin-bottom:1rem;">Questa sezione la vedi solo tu: i visitatori non la vedono finché non carichi almeno un lavoro.</p>
+      <a href="/admin/galleria.php" class="btn-primary">Carica il primo prima / dopo</a>
+    </div>
+    <?php else: ?>
+    <p class="section-sub" style="color:rgba(255,255,255,0.55);">Trascina il cursore per vedere la trasformazione. Usa le frecce per scorrere tra i lavori.</p>
     <div class="ba-track" id="baTrack">
-      <?php
-      $defaultGallery = [
-        ['before'=>'271639','after'=>'3747132','title'=>'Negozio abbigliamento','loc'=>'Ferrara centro'],
-        ['before'=>'260689','after'=>'941861','title'=>'Bar e caffetteria','loc'=>'Cento'],
-        ['before'=>'1170412','after'=>'1181396','title'=>'Ufficio open space','loc'=>'Argenta'],
-        ['before'=>'262367','after'=>'67468','title'=>'Ristorante','loc'=>'Comacchio'],
-        ['before'=>'1457842','after'=>'1643383','title'=>'Studio professionale','loc'=>'Bondeno'],
-        ['before'=>'280221','after'=>'1884581','title'=>'Boutique moda','loc'=>'Ferrara'],
-        ['before'=>'1181244','after'=>'1181406','title'=>'Agenzia immobiliare','loc'=>'Codigoro'],
-        ['before'=>'262048','after'=>'271618','title'=>'Reception hotel','loc'=>'Ferrara'],
-        ['before'=>'1370704','after'=>'3993449','title'=>'Salone parrucchiere','loc'=>'Portomaggiore'],
-        ['before'=>'236380','after'=>'356040','title'=>'Farmacia','loc'=>'Vigarano'],
-      ];
-      $galleryData = !empty($gallery) ? $gallery : null;
-      $items = $galleryData ?? $defaultGallery;
-      foreach ($items as $i => $item):
-        $before = $galleryData
-          ? '/uploads/gallery/'.h($item['image_before'])
-          : 'https://images.pexels.com/photos/'.$item['before'].'/pexels-photo-'.$item['before'].'.jpeg?auto=compress&cs=tinysrgb&w=1200';
-        $after = $galleryData
-          ? '/uploads/gallery/'.h($item['image_after'])
-          : 'https://images.pexels.com/photos/'.$item['after'].'/pexels-photo-'.$item['after'].'.jpeg?auto=compress&cs=tinysrgb&w=1200';
-        $title = $galleryData ? h($item['title']) : h($item['title']);
-        $loc = $galleryData ? h($item['location'] ?? '') : h($item['loc']);
-      ?>
+      <?php foreach ($gallery as $i => $item): ?>
       <div class="ba-slide" data-idx="<?= $i ?>">
-        <img src="<?= $before ?>" alt="Prima — <?= $title ?>" class="img-before">
-        <img src="<?= $after ?>"  alt="Dopo — <?= $title ?>"  class="img-after">
-        <div class="ba-info-pill"><?= $title ?> — <?= $loc ?></div>
+        <img src="/uploads/gallery/<?= h($item['image_before']) ?>" alt="Prima — <?= h($item['title']) ?>" class="img-before">
+        <img src="/uploads/gallery/<?= h($item['image_after']) ?>"  alt="Dopo — <?= h($item['title']) ?>"  class="img-after">
+        <div class="ba-info-pill"><?= h($item['title']) ?><?= $item['location'] ? ' — '.h($item['location']) : '' ?><?= !empty($item['is_demo']) ? ' · Immagine dimostrativa' : '' ?></div>
         <div class="ba-label-pill left">Prima</div>
         <div class="ba-label-pill right">Dopo</div>
         <div class="ba-handle">
@@ -1073,13 +1045,15 @@ footer{background:var(--primary);border-top:1px solid rgba(255,255,255,0.08);pad
       <?php endforeach; ?>
     </div>
     <div class="ba-nav">
-      <button class="ba-btn" id="baPrev">&#8592;</button>
+      <button class="ba-btn" id="baPrev" aria-label="Lavoro precedente">&#8592;</button>
       <div class="ba-dots" id="baDots"></div>
-      <span style="color:rgba(255,255,255,0.5);font-size:0.85rem;min-width:60px;text-align:center;" id="baCounter">1 / <?= count($items) ?></span>
-      <button class="ba-btn" id="baNext">&#8594;</button>
+      <span style="color:rgba(255,255,255,0.5);font-size:0.85rem;min-width:60px;text-align:center;" id="baCounter">1 / <?= count($gallery) ?></span>
+      <button class="ba-btn" id="baNext" aria-label="Lavoro successivo">&#8594;</button>
     </div>
+    <?php endif; ?>
   </div>
 </section>
+<?php endif; ?>
 
 <!-- GARANZIE & PAGAMENTO -->
 <section class="section" style="background:var(--primary);">

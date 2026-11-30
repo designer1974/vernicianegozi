@@ -50,6 +50,9 @@ function migrate(PDO $pdo): void {
             "UPDATE settings SET value='+39 389 315 7932' WHERE key_name='site_phone'",
             "DELETE FROM content_sections WHERE section_key='hero_sub' AND content LIKE '%Squadre da 3 a 6%'",
         ],
+        '2026_11_30_gallery_demo' => [
+            "ALTER TABLE gallery_items ADD COLUMN is_demo TINYINT(1) DEFAULT 0",
+        ],
     ];
     foreach ($steps as $name => $sqls) {
         if (in_array($name, $done, true)) continue;
