@@ -3,13 +3,13 @@ $L = json_decode(<<<'JSON'
 {
  "slug": "zone-servite",
  "title": "Imbianchino in provincia di Ferrara – Cento, Comacchio, Argenta e altri comuni | VerniciaNegozi.it",
- "desc": "Imbianchino a Ferrara e provincia: Cento, Comacchio, Argenta, Bondeno, Copparo, Codigoro, Portomaggiore, Vigarano e comuni vicini. Preventivo gratuito.",
+ "desc": "Imbianchino a Ferrara e provincia: Cento, Comacchio, Porto Garibaldi, Argenta, Bondeno, Copparo, Codigoro, Portomaggiore, Fiscaglia, Migliarino e comuni vicini. Preventivo gratuito.",
  "h1": "Zone servite in provincia di Ferrara",
  "intro": "Lavoriamo a Ferrara città e in tutta la provincia. Per i comuni più lontani concordiamo il sopralluogo in giornata.",
  "sections": [
   [
    "Comuni dove lavoriamo",
-   "<ul><li>Ferrara e frazioni</li><li>Cento</li><li>Comacchio e Lidi</li><li>Argenta</li><li>Bondeno</li><li>Copparo</li><li>Codigoro</li><li>Portomaggiore</li><li>Vigarano Mainarda</li><li>Poggio Renatico</li><li>Terre del Reno</li><li>Riva del Po e comuni vicini</li></ul>"
+   "<ul><li><a href=\"/imbianchino-ferrara/\">Ferrara e frazioni</a></li><li><a href=\"/imbianchino-codigoro/\">Codigoro</a></li><li><a href=\"/imbianchino-portomaggiore/\">Portomaggiore</a></li><li><a href=\"/imbianchino-fiscaglia/\">Fiscaglia</a></li><li><a href=\"/imbianchino-comacchio-porto-garibaldi/\">Comacchio e Porto Garibaldi</a></li><li><a href=\"/imbianchino-argenta/\">Argenta</a></li><li><a href=\"/imbianchino-copparo/\">Copparo</a></li><li><a href=\"/imbianchino-cento/\">Cento</a></li><li><a href=\"/imbianchino-bondeno/\">Bondeno</a></li><li>Vigarano Mainarda, Poggio Renatico, Terre del Reno, Riva del Po, Tresignana, Goro, Mesola, Lagosanto, Ostellato, Masi Torello, Voghiera e comuni vicini</li></ul>"
   ],
   [
    "Lidi e attività stagionali",

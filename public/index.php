@@ -39,7 +39,7 @@ $navHoverColor = $settings['nav_hover_color'] ?? '#F5C518';
   'telephone' => $settings['site_phone'] ?? '', 'email' => $settings['site_email'] ?? '', 'priceRange' => '€€',
   'description' => 'Imbianchini a Ferrara e provincia: tinteggiatura negozi e case, rasatura pareti, pittura facciate. Lavoriamo anche di domenica.',
   'address' => ['@type' => 'PostalAddress', 'addressLocality' => 'Ferrara', 'addressRegion' => 'FE', 'addressCountry' => 'IT'],
-  'areaServed' => array_map(fn($c) => ['@type' => 'City', 'name' => $c], ['Ferrara','Cento','Comacchio','Argenta','Bondeno','Copparo','Codigoro','Portomaggiore','Vigarano Mainarda','Poggio Renatico']),
+  'areaServed' => array_map(fn($c) => ['@type' => 'City', 'name' => $c], ['Ferrara','Cento','Comacchio','Porto Garibaldi','Argenta','Bondeno','Copparo','Codigoro','Portomaggiore','Fiscaglia','Migliarino','Massa Fiscaglia','Vigarano Mainarda','Poggio Renatico']),
   'openingHoursSpecification' => [['@type' => 'OpeningHoursSpecification', 'dayOfWeek' => ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'], 'opens' => '07:00', 'closes' => '21:00']],
   'sameAs' => array_values(array_filter([$settings['google_business_url'] ?? '', $settings['facebook_url'] ?? '', $settings['instagram_url'] ?? ''])),
 ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
@@ -1372,8 +1372,16 @@ html,body{max-width:100%;overflow-x:hidden;}
       <div class="footer-col">
         <h4>Zona</h4>
         <ul>
-          <li>Ferrara</li><li>Cento</li><li>Comacchio</li>
-          <li>Argenta</li><li>Bondeno</li><li><a href="/zone-servite/">Tutte le zone servite</a></li>
+          <li><a href="/imbianchino-ferrara/">Ferrara</a></li>
+          <li><a href="/imbianchino-comacchio-porto-garibaldi/">Comacchio e Porto Garibaldi</a></li>
+          <li><a href="/imbianchino-codigoro/">Codigoro</a></li>
+          <li><a href="/imbianchino-portomaggiore/">Portomaggiore</a></li>
+          <li><a href="/imbianchino-fiscaglia/">Migliarino e Fiscaglia</a></li>
+          <li><a href="/imbianchino-argenta/">Argenta</a></li>
+          <li><a href="/imbianchino-copparo/">Copparo</a></li>
+          <li><a href="/imbianchino-cento/">Cento</a></li>
+          <li><a href="/imbianchino-bondeno/">Bondeno</a></li>
+          <li><a href="/zone-servite/">Tutte le zone</a></li>
         </ul>
       </div>
       <div class="footer-col">

@@ -14,6 +14,7 @@ $PAGES = [
   'imbianchino-domenica-ferrara' => 'Lavori di domenica e a negozio chiuso',
   'zone-servite' => 'Zone servite in provincia',
 ];
+$TOWNS = ['imbianchino-codigoro'=>'Codigoro','imbianchino-portomaggiore'=>'Portomaggiore','imbianchino-fiscaglia'=>'Fiscaglia','imbianchino-comacchio-porto-garibaldi'=>'Comacchio e Porto Garibaldi','imbianchino-argenta'=>'Argenta','imbianchino-copparo'=>'Copparo','imbianchino-cento'=>'Cento','imbianchino-bondeno'=>'Bondeno'];
 $faqLd = ['@context'=>'https://schema.org','@type'=>'FAQPage','mainEntity'=>array_map(fn($f)=>['@type'=>'Question','name'=>$f[0],'acceptedAnswer'=>['@type'=>'Answer','text'=>strip_tags($f[1])]], $L['faq'])];
 ?><!DOCTYPE html><html lang="it"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?= h($L['title']) ?></title>
@@ -76,7 +77,8 @@ footer{padding:20px;text-align:center;font-size:14px;color:var(--mute)}
 </div></main>
 <section class="more"><div class="wrap"><h2 style="margin-top:0">Altri servizi</h2><ul>
   <?php foreach ($PAGES as $s => $n): if ($s !== $L['slug']): ?><li><a href="/<?= $s ?>/"><?= h($n) ?></a></li><?php endif; endforeach; ?>
-  <li><a href="/">Torna alla home</a></li></ul></div></section>
+  <li><a href="/">Torna alla home</a></li></ul>
+  <h2>Zone</h2><ul><?php foreach ($TOWNS as $s => $n): if ($s !== $L['slug']): ?><li><a href="/<?= $s ?>/">Imbianchino a <?= h($n) ?></a></li><?php endif; endforeach; ?></ul></div></section>
 <section class="final"><h2>Ti facciamo il preventivo gratis</h2><p>Mandaci una foto delle pareti su WhatsApp o chiamaci: ti rispondiamo in giornata, anche la domenica.</p>
   <div class="btns"><a class="btn b1" href="/#preventivo">Compila il modulo</a><a class="btn b3" href="https://wa.me/<?= h($wa) ?>" target="_blank" rel="noopener">Scrivici su WhatsApp</a></div></section>
 <footer>© <?= date('Y') ?> VerniciaNegozi.it · Imbianchini a Ferrara e provincia · <a href="tel:<?= h($tel) ?>"><?= h($phone) ?></a></footer>
