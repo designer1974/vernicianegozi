@@ -138,6 +138,20 @@ nav.scrolled{background:rgba(13,27,42,1);box-shadow:0 2px 20px rgba(0,0,0,0.3);}
   .w-book{grid-column:1/-1;}
 }
 @media (prefers-reduced-motion:reduce){.works-slide{transition:none;}}
+/* CHI VIENE DA TE */
+.who{background:#132235;padding:3.5rem 1.5rem;}
+.who-inner{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr);gap:3rem;align-items:center;}
+.who-photo{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:4/5;}
+.who-photo img{width:100%;height:100%;object-fit:cover;object-position:30% 20%;display:block;}
+.who-badge{position:absolute;left:12px;top:12px;background:var(--accent);color:var(--primary);font-weight:800;font-size:.8rem;padding:4px 10px;border-radius:6px;}
+.who-title{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:clamp(2rem,4vw,3rem);color:#fff;line-height:1;margin-bottom:1rem;text-transform:uppercase;}
+.who-text{color:rgba(255,255,255,.8);font-size:1.05rem;line-height:1.6;margin-bottom:1.5rem;max-width:46ch;}
+.who-text b{color:var(--accent);}
+@media(max-width:900px){
+  .who{padding:2rem .75rem 2.5rem;}
+  .who-inner{grid-template-columns:1fr;gap:1.25rem;}
+  .who-photo{max-height:75vh;}
+}
 /* SQUADRA */
 .team-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1.5rem;margin-top:2.5rem;}
 .team-card{background:var(--white);border:1px solid #E3E6EA;border-radius:10px;overflow:hidden;}
@@ -257,10 +271,10 @@ nav.scrolled{background:rgba(13,27,42,1);box-shadow:0 2px 20px rgba(0,0,0,0.3);}
   min-height:min(92vh,860px);overflow:hidden;
 }
 .hero-photo{grid-column:2;grid-row:1;align-self:stretch;position:relative;}
-.hero-photo img{width:100%;height:100%;object-fit:cover;object-position:30% 20%;display:block;}
+.hero-photo img{width:100%;height:100%;object-fit:cover;object-position:22% 30%;display:block;}
 .hero-photo::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,var(--primary) 0%,rgba(13,27,42,0) 35%);z-index:1;pointer-events:none;}
 .hero > .hero-content{grid-column:1;grid-row:1;}
-.hero-photo-caption{position:absolute;z-index:2;left:auto;right:1.25rem;bottom:1.25rem;max-width:340px;margin:0;background:rgba(13,27,42,.88);color:#fff;border-left:4px solid var(--accent);border-radius:8px;padding:.8rem 1rem;font-size:.9rem;line-height:1.45;}
+.hero-photo-caption-unused{position:absolute;z-index:2;left:auto;right:1.25rem;bottom:1.25rem;max-width:340px;margin:0;background:rgba(13,27,42,.88);color:#fff;border-left:4px solid var(--accent);border-radius:8px;padding:.8rem 1rem;font-size:.9rem;line-height:1.45;}
 .hero-photo-caption b{color:var(--accent);}
 .hero-video-bg,.hero-slide-bg{display:none;}
 .hero-content{
@@ -771,13 +785,13 @@ html,body{max-width:100%;overflow-x:hidden;}
 @media(max-width:900px){
   .hero{grid-template-columns:1fr;min-height:0;}
   .hero-photo{grid-column:1;grid-row:1;aspect-ratio:4/5;max-height:72vh;}
-  .hero-photo img{object-position:35% 15%;}
+  .hero-photo img{object-position:22% 30%;}
   .hero-photo::before{background:linear-gradient(0deg,var(--primary) 0%,rgba(13,27,42,0) 30%);}
   .hero > .hero-content{grid-column:1;grid-row:2;padding:1.5rem 1.25rem 2.5rem;max-width:none;}
   .hero-actions{flex-direction:column;}
   .hero-actions a{justify-content:center;width:100%;}
   .hero-scroll-hint{display:none;}
-  .hero-photo-caption{left:.75rem;right:.75rem;bottom:.75rem;max-width:none;font-size:.85rem;}
+  .hero-photo-caption-unused{left:.75rem;right:.75rem;bottom:.75rem;max-width:none;font-size:.85rem;}
   .grid-2,.grid-3{grid-template-columns:1fr;gap:2rem;}
 }
 @media(prefers-reduced-motion:reduce){
@@ -858,10 +872,9 @@ html,body{max-width:100%;overflow-x:hidden;}
 
   <div class="hero-photo">
     <picture>
-      <source media="(max-width: 900px)" srcset="/img/hero-imbianchino-m.webp">
-      <img src="/img/hero-imbianchino.webp" alt="Il nostro imbianchino al lavoro su una parete appena rasata" width="1080" height="1490" fetchpriority="high">
+      <source media="(max-width: 900px)" srcset="/img/slides/slide-08-m.webp">
+      <img src="/img/slides/slide-08.webp" alt="Imbianchino che rifinisce a frattazzo una parete esterna" width="1600" height="900" fetchpriority="high">
     </picture>
-    <?= editable('p', 'hero_photo_caption', 'hero-photo-caption') ?>
   </div>
 
   <div class="hero-content">
@@ -880,6 +893,29 @@ html,body{max-width:100%;overflow-x:hidden;}
     Scorri
   </div>
 </section>
+
+<!-- CHI VIENE DA TE (foto vera) -->
+<section class="who" id="chi-siamo">
+  <div class="who-inner">
+    <div class="who-photo">
+      <picture>
+        <source media="(max-width: 900px)" srcset="/img/hero-imbianchino-m.webp">
+        <img src="/img/hero-imbianchino.webp" alt="Il nostro imbianchino al lavoro durante un cantiere vero" width="1080" height="1490" loading="lazy">
+      </picture>
+      <span class="who-badge">📷 Foto vera</span>
+    </div>
+    <div class="who-body">
+      <?= editable('h2', 'who_title', 'who-title') ?>
+      <?= editable('p', 'who_text', 'who-text') ?>
+      <div class="works-actions">
+        <a class="w-btn w-book" href="#preventivo"><i data-lucide="calendar-check"></i>Prenota sopralluogo</a>
+        <a class="w-btn w-call" href="tel:<?= h(preg_replace('/[^+\d]/', '', $settings['site_phone'] ?? '')) ?>"><i data-lucide="phone"></i>Chiama</a>
+        <a class="w-btn w-wa" href="https://wa.me/<?= h(preg_replace('/\D/', '', $settings['site_whatsapp'] ?? '')) ?>" target="_blank" rel="noopener"><i data-lucide="message-circle"></i>WhatsApp</a>
+      </div>
+    </div>
+  </div>
+</section>
+
 
 <?php if ($promo && $settings['promo_active'] === '1'): ?>
 <!-- PROMO INVERNALE -->
