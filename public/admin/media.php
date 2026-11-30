@@ -51,7 +51,7 @@ $videos = $db->query("SELECT * FROM videos ORDER BY sort_order, id DESC")->fetch
 $slides = $db->query("SELECT * FROM slideshow_images ORDER BY sort_order, id")->fetchAll();
 admin_head('Video e slideshow', 'media');
 ?>
-<p class="hint" style="margin-top:0">Cosa mostrare in alto nella home (video o slideshow) lo scegli in <a href="/admin/impostazioni.php">Impostazioni</a>.</p>
+<p class="hint" style="margin-top:0">Le foto dello slideshow compaiono nello <b>slider dei lavori</b> subito sotto il titolo, ognuna con titolo, descrizione e pulsanti Prenota, Chiama e WhatsApp.</p>
 
 <form method="post" enctype="multipart/form-data" class="card"><?= csrf_field() ?><input type="hidden" name="do" value="video">
   <h2>Aggiungi un video</h2><div class="grid">
@@ -78,17 +78,17 @@ admin_head('Video e slideshow', 'media');
 <?php endforeach; ?></div><br>
 
 <form method="post" enctype="multipart/form-data" class="card"><?= csrf_field() ?><input type="hidden" name="do" value="slide">
-  <h2>Aggiungi una foto allo slideshow</h2><div class="grid">
+  <h2>Aggiungi una slide allo slider dei lavori</h2><div class="grid">
   <div class="f"><label>Foto (orizzontale, almeno 1600 px)</label><input type="file" name="image" accept="image/*" required></div>
   <div class="f"><label>Titolo</label><input type="text" name="title"></div>
-  <div class="f"><label>Sottotitolo</label><input type="text" name="subtitle"></div>
-  <div class="f"><label>Testo del pulsante</label><input type="text" name="cta_text" placeholder="Chiedi un preventivo"></div>
+  <div class="f"><label>Descrizione (il valore del lavoro)</label><input type="text" name="subtitle"></div>
+  <div class="f"><label>Testo del pulsante</label><input type="text" name="cta_text" placeholder="Prenota sopralluogo"></div>
   <div class="f"><label>Link del pulsante</label><input type="text" name="cta_url" placeholder="#preventivo"></div>
   <div class="f"><label>Ordine</label><input type="number" name="sort_order" value="0"></div></div>
   <button class="btn sun"><i data-lucide="upload"></i>Aggiungi foto</button>
 </form>
 <div class="thumbs"><?php foreach ($slides as $s): ?>
-  <div class="thumb <?= $s['is_active'] ? '' : 'off' ?>"><img src="/uploads/<?= h($s['image_path']) ?>" alt="">
+  <div class="thumb <?= $s['is_active'] ? '' : 'off' ?>"><img src="<?= str_starts_with($s['image_path'], '/') ? h($s['image_path']) : '/uploads/'.h($s['image_path']) ?>" alt="">
     <div class="b"><b><?= h($s['title'] ?: 'Senza titolo') ?></b><div class="q-meta"><?= h($s['subtitle']) ?></div>
     <form method="post" class="row" style="margin-top:8px"><?= csrf_field() ?><input type="hidden" name="id" value="<?= $s['id'] ?>">
       <button class="btn sm ghost" name="do" value="stoggle"><?= $s['is_active'] ? 'Nascondi' : 'Mostra' ?></button>

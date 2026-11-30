@@ -52,9 +52,9 @@ admin_head('Impostazioni', 'impostazioni');
 </div>
 
 <div class="card"><h2>Aspetto</h2><div class="grid">
-  <div class="f"><label>In alto nella home</label><select name="hero_mode">
-    <option value="video" <?= ($s['hero_mode'] ?? '') === 'video' ? 'selected' : '' ?>>Video</option>
-    <option value="slideshow" <?= ($s['hero_mode'] ?? '') === 'slideshow' ? 'selected' : '' ?>>Slideshow di foto</option></select></div>
+  <div class="f"><label>Sfondo del titolo in alto</label><select name="hero_mode">
+    <option value="video" <?= ($s['hero_mode'] ?? '') === 'video' ? 'selected' : '' ?>>Video (se ne hai caricato uno)</option>
+    <option value="slideshow" <?= ($s['hero_mode'] ?? '') === 'slideshow' ? 'selected' : '' ?>>Foto fissa</option></select></div>
   <div class="f"><label>Colore principale</label><input type="color" name="accent_color" value="<?= $v('accent_color', '#F5C518') ?>"></div>
   <div class="f"><label>Colore secondario</label><input type="color" name="accent_color2" value="<?= $v('accent_color2', '#F5A623') ?>"></div>
   <div class="f"><label>Sfondo scuro</label><input type="color" name="primary_color" value="<?= $v('primary_color', '#0D1B2A') ?>"></div>

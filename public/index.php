@@ -104,6 +104,40 @@ nav.scrolled{background:rgba(13,27,42,1);box-shadow:0 2px 20px rgba(0,0,0,0.3);}
 .nav-cta::after{display:none!important;}
 .nav-login{border:1px solid rgba(255,255,255,0.25);border-radius:7px;margin-left:0.25rem;}
 .nav-login::after{display:none!important;}
+/* SLIDER LAVORI */
+.works{background:var(--primary);padding:2.5rem 0 2rem;overflow:hidden;}
+.works-track{position:relative;max-width:1280px;margin:0 auto;padding:0 1.5rem;display:grid;}
+.works-slide{grid-area:1/1;display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:2rem;align-items:center;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility .45s;}
+.works-slide.is-active{opacity:1;visibility:visible;}
+.works-media{position:relative;border-radius:10px;overflow:hidden;background:#0a1420;aspect-ratio:16/9;}
+.works-media img{width:100%;height:100%;object-fit:cover;display:block;}
+.works-note{position:absolute;right:8px;bottom:8px;font-size:.68rem;color:rgba(255,255,255,.75);background:rgba(0,0,0,.35);padding:2px 7px;border-radius:4px;}
+.works-body{color:var(--white);}
+.works-count{color:var(--accent);font-weight:700;font-size:.85rem;margin-bottom:.5rem;}
+.works-title{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:clamp(1.7rem,3.2vw,2.6rem);line-height:1.05;margin-bottom:.8rem;}
+.works-text{color:rgba(255,255,255,.75);font-size:1rem;line-height:1.55;margin-bottom:1.4rem;max-width:42ch;}
+.works-actions{display:flex;flex-wrap:wrap;gap:.6rem;}
+.w-btn{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-height:48px;padding:.7rem 1.1rem;border-radius:8px;font-weight:700;text-decoration:none;font-size:.95rem;}
+.w-btn svg{width:18px;height:18px;}
+.w-book{background:var(--accent);color:var(--primary);}
+.w-call{background:transparent;color:var(--white);border:1.5px solid rgba(255,255,255,.35);}
+.w-wa{background:#25D366;color:#fff;}
+.w-btn:focus-visible,.works-arrow:focus-visible,.works-dots button:focus-visible{outline:3px solid var(--accent);outline-offset:2px;}
+.works-nav{display:flex;align-items:center;justify-content:center;gap:1rem;margin-top:1.5rem;}
+.works-arrow{width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(255,255,255,.3);background:transparent;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.works-dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;}
+.works-dots button{width:9px;height:9px;border-radius:99px;border:0;padding:0;background:rgba(255,255,255,.3);cursor:pointer;transition:width .25s,background .25s;}
+.works-dots button.on{width:26px;background:var(--accent);}
+@media (max-width:900px){
+  .works{padding:1.25rem 0 1.5rem;}
+  .works-track{padding:0 .75rem;}
+  .works-slide{grid-template-columns:1fr;gap:1rem;}
+  .works-media{border-radius:8px;}
+  .works-text{margin-bottom:1rem;}
+  .works-actions{display:grid;grid-template-columns:1fr 1fr;}
+  .w-book{grid-column:1/-1;}
+}
+@media (prefers-reduced-motion:reduce){.works-slide{transition:none;}}
 /* SQUADRA */
 .team-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1.5rem;margin-top:2.5rem;}
 .team-card{background:var(--white);border:1px solid #E3E6EA;border-radius:10px;overflow:hidden;}
@@ -878,64 +912,22 @@ footer{background:var(--primary);border-top:1px solid rgba(255,255,255,0.08);pad
 <!-- HERO -->
 <section class="hero" id="hero">
 
-  <?php if ($heroMode === 'video' && $heroVideo): ?>
-  <!-- VIDEO BACKGROUND -->
+  <?php if ($heroMode === 'video' && $heroVideo && $heroVideo['type'] === 'upload'): ?>
   <div class="hero-video-bg" id="heroBgVideo">
-    <?php if ($heroVideo['type'] === 'upload'): ?>
-    <video autoplay muted loop playsinline>
+    <video autoplay muted loop playsinline poster="/img/slides/slide-08.webp">
       <source src="/uploads/videos/<?= h($heroVideo['source']) ?>" type="video/mp4">
     </video>
-    <?php else: ?>
-    <!-- fallback image if no video uploaded yet -->
-    <img src="https://images.pexels.com/photos/1669799/pexels-photo-1669799.jpeg?auto=compress&cs=tinysrgb&w=1600" alt="Hero" style="width:100%;height:100%;object-fit:cover;opacity:0.55;">
-    <?php endif; ?>
+  </div>
+  <?php else: ?>
+  <div class="hero-video-bg">
+    <picture>
+      <source media="(max-width: 700px)" srcset="/img/slides/slide-08-m.webp">
+      <img src="/img/slides/slide-08.webp" alt="" style="width:100%;height:100%;object-fit:cover;opacity:0.45;" fetchpriority="high">
+    </picture>
   </div>
   <?php endif; ?>
 
-  <!-- SLIDESHOW BACKGROUND -->
-  <div class="hero-slide-bg" id="heroBgSlide" style="<?= $heroMode !== 'slideshow' ? 'display:none;' : '' ?>">
-    <?php if (!empty($slides)): foreach ($slides as $i => $sl): ?>
-    <div class="slide-frame <?= $i === 0 ? 'active' : '' ?>">
-      <img src="/uploads/<?= h($sl['image_path']) ?>" alt="<?= h($sl['title'] ?? '') ?>">
-      <div class="slide-overlay"></div>
-    </div>
-    <?php endforeach; else: ?>
-    <!-- fallback slides -->
-    <div class="slide-frame active">
-      <img src="https://images.pexels.com/photos/1669799/pexels-photo-1669799.jpeg?auto=compress&cs=tinysrgb&w=1600" alt="Slide 1">
-      <div class="slide-overlay"></div>
-    </div>
-    <div class="slide-frame">
-      <img src="https://images.pexels.com/photos/3747132/pexels-photo-3747132.jpeg?auto=compress&cs=tinysrgb&w=1600" alt="Slide 2">
-      <div class="slide-overlay"></div>
-    </div>
-    <div class="slide-frame">
-      <img src="https://images.pexels.com/photos/941861/pexels-photo-941861.jpeg?auto=compress&cs=tinysrgb&w=1600" alt="Slide 3">
-      <div class="slide-overlay"></div>
-    </div>
-    <?php endif; ?>
-  </div>
 
-  <?php if ($isEditor): ?>
-  <!-- SWITCH ADMIN -->
-  <div class="hero-switch">
-    <div style="font-size:0.7rem;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.3rem;">Hero Background</div>
-    <div class="switch-row">
-      <span>Video</span>
-      <label class="toggle">
-        <input type="checkbox" id="switchVideo" <?= $heroMode==='video'?'checked':'' ?> onchange="switchHero('video',this.checked)">
-        <span class="toggle-slider"></span>
-      </label>
-    </div>
-    <div class="switch-row">
-      <span>Slideshow</span>
-      <label class="toggle">
-        <input type="checkbox" id="switchSlide" <?= $heroMode==='slideshow'?'checked':'' ?> onchange="switchHero('slideshow',this.checked)">
-        <span class="toggle-slider"></span>
-      </label>
-    </div>
-  </div>
-  <?php endif; ?>
 
   <div class="hero-content">
     <p class="hero-eyebrow"><span class="eyebrow-dot"></span><?= editable('span', 'hero_eyebrow') ?></p>
@@ -953,6 +945,48 @@ footer{background:var(--primary);border-top:1px solid rgba(255,255,255,0.08);pad
     Scorri
   </div>
 </section>
+
+
+<!-- SLIDER LAVORI -->
+<?php if ($slides): ?>
+<section class="works" id="lavori-slider" aria-roledescription="carosello" aria-label="I nostri lavori">
+  <div class="works-track" id="worksTrack">
+    <?php foreach ($slides as $i => $sl):
+      $src = str_starts_with($sl['image_path'], '/') ? $sl['image_path'] : '/uploads/'.$sl['image_path'];
+      $srcM = str_starts_with($src, '/img/') ? preg_replace('/\.webp$/', '-m.webp', $src) : $src;
+      $waText = rawurlencode('Buongiorno, ho visto sul sito "'.$sl['title'].'". Vorrei un preventivo.'); ?>
+    <article class="works-slide<?= $i === 0 ? ' is-active' : '' ?>" aria-roledescription="slide" aria-label="<?= $i + 1 ?> di <?= count($slides) ?>" <?= $i ? 'aria-hidden="true"' : '' ?>>
+      <div class="works-media">
+        <picture>
+          <source media="(max-width: 700px)" srcset="<?= h($srcM) ?>">
+          <img src="<?= h($src) ?>" alt="<?= h($sl['title']) ?>" <?= $i ? 'loading="lazy"' : '' ?> width="1600" height="900">
+        </picture>
+        <span class="works-note">Immagine illustrativa</span>
+      </div>
+      <div class="works-body">
+        <p class="works-count"><?= $i + 1 ?> / <?= count($slides) ?></p>
+        <h2 class="works-title"><?= h($sl['title']) ?></h2>
+        <p class="works-text"><?= h($sl['subtitle']) ?></p>
+        <div class="works-actions">
+          <a class="w-btn w-book" href="<?= h($sl['cta_url'] ?: '#preventivo') ?>"><i data-lucide="calendar-check"></i><?= h($sl['cta_text'] ?: 'Prenota sopralluogo') ?></a>
+          <a class="w-btn w-call" href="tel:<?= h(preg_replace('/[^+\d]/', '', $settings['site_phone'] ?? '')) ?>"><i data-lucide="phone"></i>Chiama</a>
+          <a class="w-btn w-wa" href="https://wa.me/<?= h(preg_replace('/\D/', '', $settings['site_whatsapp'] ?? '')) ?>?text=<?= $waText ?>" target="_blank" rel="noopener"><i data-lucide="message-circle"></i>WhatsApp</a>
+        </div>
+      </div>
+    </article>
+    <?php endforeach; ?>
+  </div>
+  <?php if (count($slides) > 1): ?>
+  <div class="works-nav">
+    <button class="works-arrow" id="worksPrev" aria-label="Lavoro precedente"><i data-lucide="chevron-left"></i></button>
+    <div class="works-dots" id="worksDots" role="tablist">
+      <?php foreach ($slides as $i => $sl): ?><button role="tab" aria-label="Vai alla slide <?= $i + 1 ?>" class="<?= $i === 0 ? 'on' : '' ?>"></button><?php endforeach; ?>
+    </div>
+    <button class="works-arrow" id="worksNext" aria-label="Lavoro successivo"><i data-lucide="chevron-right"></i></button>
+  </div>
+  <?php endif; ?>
+</section>
+<?php endif; ?>
 
 <!-- STATS -->
 <div class="stats-bar">
@@ -1525,6 +1559,35 @@ function switchHero(type,on){
     cur=(cur+1)%frames.length;
     frames[cur].classList.add('active');
   },5000);
+})();
+
+// ===== SLIDER LAVORI =====
+(function(){
+  const slides=[...document.querySelectorAll('.works-slide')];
+  if(slides.length<2)return;
+  const dots=[...document.querySelectorAll('#worksDots button')];
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let cur=0,timer=null;
+  function go(n){
+    cur=(n+slides.length)%slides.length;
+    slides.forEach((s,i)=>{s.classList.toggle('is-active',i===cur);s.setAttribute('aria-hidden',i===cur?'false':'true');
+      s.querySelectorAll('a,button').forEach(el=>el.tabIndex=i===cur?0:-1);});
+    dots.forEach((d,i)=>d.classList.toggle('on',i===cur));
+  }
+  function play(){if(reduce)return;stop();timer=setInterval(()=>go(cur+1),7000);}
+  function stop(){clearInterval(timer);}
+  document.getElementById('worksPrev').onclick=()=>{go(cur-1);play();};
+  document.getElementById('worksNext').onclick=()=>{go(cur+1);play();};
+  dots.forEach((d,i)=>d.onclick=()=>{go(i);play();});
+  const track=document.getElementById('worksTrack');
+  let x0=null,y0=null;
+  track.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY;stop();},{passive:true});
+  track.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;
+    if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))go(cur+(dx<0?1:-1));x0=null;play();});
+  track.addEventListener('mouseenter',stop);track.addEventListener('mouseleave',play);
+  track.addEventListener('focusin',stop);
+  document.addEventListener('keydown',e=>{if(!track.matches(':hover'))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1);});
+  go(0);play();
 })();
 
 // ===== BEFORE/AFTER =====
