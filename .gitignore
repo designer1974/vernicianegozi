@@ -1,0 +1,5 @@
+config/db.local.php
+public/uploads/**
+!public/uploads/*/
+!public/uploads/*/.gitkeep
+logs/

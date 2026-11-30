@@ -1,0 +1,32 @@
+Options -Indexes
+Options +FollowSymLinks
+
+RewriteEngine On
+
+# Redirect a index.php se il file non esiste
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)$ index.php [QSA,L]
+
+# Sicurezza — non esporre file sensibili
+<FilesMatch "^(\.env|\.htpasswd|config\.php|schema\.sql)$">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>
+
+# Headers sicurezza
+<IfModule mod_headers.c>
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set X-Content-Type-Options "nosniff"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# Cache file statici
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/jpeg "access plus 1 month"
+    ExpiresByType image/png "access plus 1 month"
+    ExpiresByType image/webp "access plus 1 month"
+    ExpiresByType text/css "access plus 1 week"
+    ExpiresByType application/javascript "access plus 1 week"
+</IfModule>
