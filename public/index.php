@@ -214,7 +214,7 @@ nav.scrolled{background:rgba(13,27,42,1);box-shadow:0 2px 20px rgba(0,0,0,0.3);}
 /* ===== PROMO BANNER ===== */
 .promo-banner{
   background:linear-gradient(90deg,#0a3060 0%,#1a1a2e 50%,#0a3060 100%);
-  margin-top:64px;padding:0.9rem 2rem;
+  padding:0.9rem 2rem;
   display:flex;align-items:center;justify-content:center;gap:2rem;flex-wrap:wrap;
   position:relative;overflow:hidden;
   border-bottom:2px solid rgba(245,197,24,0.3);
@@ -252,68 +252,17 @@ nav.scrolled{background:rgba(13,27,42,1);box-shadow:0 2px 20px rgba(0,0,0,0.3);}
 
 /* ===== HERO ===== */
 .hero{
-  position:relative;min-height:100vh;
-  display:flex;align-items:center;justify-content:flex-start;
-  overflow:hidden;
+  position:relative;padding-top:64px;background:var(--primary);
+  display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;
+  min-height:min(92vh,860px);overflow:hidden;
 }
-
-/* Video BG */
-.hero-video-bg{
-  position:absolute;inset:0;z-index:0;
-  background:#000;
-}
-.hero-video-bg video{
-  width:100%;height:100%;object-fit:cover;
-  opacity:0.55;
-}
-
-/* Slideshow BG */
-.hero-slide-bg{
-  position:absolute;inset:0;z-index:0;
-}
-.slide-frame{
-  position:absolute;inset:0;
-  opacity:0;transition:opacity 0.9s ease;
-}
-.slide-frame.active{opacity:1;}
-.slide-frame img{
-  width:100%;height:100%;object-fit:cover;
-}
-.slide-overlay{
-  position:absolute;inset:0;
-  background:rgba(13,27,42,0.6);
-}
-
-/* Hero switch panel (admin only) */
-.hero-switch{
-  position:absolute;top:1.5rem;right:1.5rem;z-index:50;
-  background:rgba(13,27,42,0.9);border:1px solid rgba(255,255,255,0.15);
-  backdrop-filter:blur(8px);border-radius:10px;
-  padding:0.75rem 1rem;display:flex;flex-direction:column;gap:0.5rem;
-  font-size:0.75rem;color:rgba(255,255,255,0.7);
-}
-.switch-row{display:flex;align-items:center;justify-content:space-between;gap:0.75rem;}
-.toggle{position:relative;display:inline-block;width:36px;height:20px;}
-.toggle input{opacity:0;width:0;height:0;}
-.toggle-slider{
-  position:absolute;inset:0;background:#374151;border-radius:20px;
-  cursor:pointer;transition:background 0.2s;
-}
-.toggle-slider::before{
-  content:'';position:absolute;height:14px;width:14px;
-  left:3px;bottom:3px;background:white;border-radius:50%;
-  transition:transform 0.2s;
-}
-.toggle input:checked + .toggle-slider{background:var(--accent);}
-.toggle input:checked + .toggle-slider::before{transform:translateX(16px);}
-
-/* Hero overlay gradient */
-.hero::after{
-  content:'';position:absolute;inset:0;z-index:1;
-  background:linear-gradient(90deg,rgba(13,27,42,0.85) 0%,rgba(13,27,42,0.3) 60%,transparent 100%);
-  pointer-events:none;
-}
-
+.hero-photo{grid-column:2;grid-row:1;align-self:stretch;position:relative;}
+.hero-photo img{width:100%;height:100%;object-fit:cover;object-position:30% 20%;display:block;}
+.hero-photo::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,var(--primary) 0%,rgba(13,27,42,0) 35%);z-index:1;pointer-events:none;}
+.hero > .hero-content{grid-column:1;grid-row:1;}
+.hero-photo-caption{position:absolute;z-index:2;left:auto;right:1.25rem;bottom:1.25rem;max-width:340px;margin:0;background:rgba(13,27,42,.88);color:#fff;border-left:4px solid var(--accent);border-radius:8px;padding:.8rem 1rem;font-size:.9rem;line-height:1.45;}
+.hero-photo-caption b{color:var(--accent);}
+.hero-video-bg,.hero-slide-bg{display:none;}
 .hero-content{
   position:relative;z-index:10;
   padding:5rem 4rem;max-width:700px;
@@ -815,6 +764,22 @@ footer{background:var(--primary);border-top:1px solid rgba(255,255,255,0.08);pad
   .servizi-grid{grid-template-columns:1fr;}
   .hero h1{font-size:2.5rem;}
 }
+/* HERO + layout su telefono */
+html,body{max-width:100%;overflow-x:hidden;}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:start;}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;}
+@media(max-width:900px){
+  .hero{grid-template-columns:1fr;min-height:0;}
+  .hero-photo{grid-column:1;grid-row:1;aspect-ratio:4/5;max-height:72vh;}
+  .hero-photo img{object-position:35% 15%;}
+  .hero-photo::before{background:linear-gradient(0deg,var(--primary) 0%,rgba(13,27,42,0) 30%);}
+  .hero > .hero-content{grid-column:1;grid-row:2;padding:1.5rem 1.25rem 2.5rem;max-width:none;}
+  .hero-actions{flex-direction:column;}
+  .hero-actions a{justify-content:center;width:100%;}
+  .hero-scroll-hint{display:none;}
+  .hero-photo-caption{left:.75rem;right:.75rem;bottom:.75rem;max-width:none;font-size:.85rem;}
+  .grid-2,.grid-3{grid-template-columns:1fr;gap:2rem;}
+}
 @media(prefers-reduced-motion:reduce){
   *{transition:none!important;animation:none!important;}
   .snowflake{display:none;}
@@ -888,6 +853,34 @@ footer{background:var(--primary);border-top:1px solid rgba(255,255,255,0.08);pad
   </div>
 </div>
 
+<!-- HERO -->
+<section class="hero" id="hero">
+
+  <div class="hero-photo">
+    <picture>
+      <source media="(max-width: 900px)" srcset="/img/hero-imbianchino-m.webp">
+      <img src="/img/hero-imbianchino.webp" alt="Il nostro imbianchino al lavoro su una parete appena rasata" width="1080" height="1490" fetchpriority="high">
+    </picture>
+    <?= editable('p', 'hero_photo_caption', 'hero-photo-caption') ?>
+  </div>
+
+  <div class="hero-content">
+    <p class="hero-eyebrow"><span class="eyebrow-dot"></span><?= editable('span', 'hero_eyebrow') ?></p>
+    <?= editable('h1', 'hero_h1') ?>
+    <?= editable('p', 'hero_sub', 'hero-sub') ?>
+    <div class="hero-actions">
+      <a href="#preventivo" class="btn-primary"><i data-lucide="file-text" style="width:18px;height:18px;"></i> Preventivo gratuito</a>
+      <a href="tel:<?= h($settings['site_phone'] ?? '') ?>" class="btn-ghost"><i data-lucide="phone" style="width:18px;height:18px;"></i> Chiama ora</a>
+      <a href="https://wa.me/<?= h(preg_replace('/\D/', '', $settings['site_whatsapp'] ?? '393893157932')) ?>?text=<?= rawurlencode('Buongiorno, vorrei un preventivo per il mio locale.') ?>" class="btn-ghost" target="_blank" rel="noopener"><i data-lucide="message-circle" style="width:18px;height:18px;"></i> WhatsApp <?= h($settings['site_phone'] ?? '+39 389 315 7932') ?></a>
+    </div>
+  </div>
+
+  <div class="hero-scroll-hint">
+    <i data-lucide="chevrons-down" style="width:20px;height:20px;"></i>
+    Scorri
+  </div>
+</section>
+
 <?php if ($promo && $settings['promo_active'] === '1'): ?>
 <!-- PROMO INVERNALE -->
 <div class="promo-banner">
@@ -909,42 +902,6 @@ footer{background:var(--primary);border-top:1px solid rgba(255,255,255,0.08);pad
 </div>
 <?php endif; ?>
 
-<!-- HERO -->
-<section class="hero" id="hero">
-
-  <?php if ($heroMode === 'video' && $heroVideo && $heroVideo['type'] === 'upload'): ?>
-  <div class="hero-video-bg" id="heroBgVideo">
-    <video autoplay muted loop playsinline poster="/img/slides/slide-08.webp">
-      <source src="/uploads/videos/<?= h($heroVideo['source']) ?>" type="video/mp4">
-    </video>
-  </div>
-  <?php else: ?>
-  <div class="hero-video-bg">
-    <picture>
-      <source media="(max-width: 700px)" srcset="/img/slides/slide-08-m.webp">
-      <img src="/img/slides/slide-08.webp" alt="" style="width:100%;height:100%;object-fit:cover;opacity:0.45;" fetchpriority="high">
-    </picture>
-  </div>
-  <?php endif; ?>
-
-
-
-  <div class="hero-content">
-    <p class="hero-eyebrow"><span class="eyebrow-dot"></span><?= editable('span', 'hero_eyebrow') ?></p>
-    <?= editable('h1', 'hero_h1') ?>
-    <?= editable('p', 'hero_sub', 'hero-sub') ?>
-    <div class="hero-actions">
-      <a href="#preventivo" class="btn-primary"><i data-lucide="file-text" style="width:18px;height:18px;"></i> Preventivo gratuito</a>
-      <a href="tel:<?= h($settings['site_phone'] ?? '') ?>" class="btn-ghost"><i data-lucide="phone" style="width:18px;height:18px;"></i> Chiama ora</a>
-      <a href="https://wa.me/<?= h(preg_replace('/\D/', '', $settings['site_whatsapp'] ?? '393893157932')) ?>?text=<?= rawurlencode('Buongiorno, vorrei un preventivo per il mio locale.') ?>" class="btn-ghost" target="_blank" rel="noopener"><i data-lucide="message-circle" style="width:18px;height:18px;"></i> WhatsApp <?= h($settings['site_phone'] ?? '+39 389 315 7932') ?></a>
-    </div>
-  </div>
-
-  <div class="hero-scroll-hint">
-    <i data-lucide="chevrons-down" style="width:20px;height:20px;"></i>
-    Scorri
-  </div>
-</section>
 
 
 <!-- SLIDER LAVORI -->
@@ -1092,7 +1049,7 @@ footer{background:var(--primary);border-top:1px solid rgba(255,255,255,0.08);pad
 <!-- GARANZIE & PAGAMENTO -->
 <section class="section" style="background:var(--primary);">
   <div class="section-inner">
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:start;">
+    <div class="grid-2">
       <div>
         <h2 class="section-title" style="color:white;">Paghi solo dopo<br><em style="color:var(--accent);font-style:normal;">che sei soddisfatto</em></h2>
         <p style="color:rgba(255,255,255,0.6);margin-bottom:2rem;font-size:0.95rem;">Nessun acconto. Lavoriamo, mostriamo il risultato, e paghi solo quando sei contento.</p>
@@ -1257,7 +1214,7 @@ footer{background:var(--primary);border-top:1px solid rgba(255,255,255,0.08);pad
   <div class="section-inner">
     <?= editable('h2', 'orari_title', 'section-title') ?>
     <?= editable('p', 'orari_sub', 'section-sub') ?>
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;">
+    <div class="grid-3">
       <?php $orari = [
         ['A negozio chiuso','Dopo la chiusura','Squadra da 3–6 persone. Entriamo quando chiudi, quando riapri abbiamo già finito.', true,'Più scelto'],
         ['Di domenica','Dom','Il giorno di chiusura diventa il giorno dei lavori: lunedì riapri con il locale rinnovato.', false,null],

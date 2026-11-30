@@ -4,6 +4,7 @@ const CONTENT_DEFAULTS = [
   'hero_eyebrow' => ['In alto: frase piccola', 'Verniciatura professionale verificata'],
   'hero_h1'      => ['In alto: titolo grande', 'Il tuo negozio <em>rifatto</em> mentre sei chiuso'],
   'hero_sub'     => ['In alto: descrizione', 'Zero problemi, zero remore. Lavoriamo anche la domenica. Ferrara e provincia — preventivo gratuito.'],
+  'hero_photo_caption' => ['In alto: scritta sulla foto', '<b>Foto vera, non creata al computer.</b> La persona che vedi è quella che viene da te per il sopralluogo e ti fa il preventivo.'],
   'team_title'   => ['Squadra: titolo', 'La nostra squadra'],
   'team_sub'     => ['Squadra: descrizione', 'Imbianchini esperti, tutti con partita IVA, identità verificata con documento e riconoscimento facciale. Lavorano in squadre da 3 a 6 persone.'],
   'orari_title'  => ['Orari: titolo', 'Lavoriamo quando tu non puoi'],
