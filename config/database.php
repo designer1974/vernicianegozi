@@ -45,6 +45,11 @@ function migrate(PDO $pdo): void {
             "UPDATE settings SET value='+39 389 315 7932' WHERE key_name='site_phone' AND value LIKE '%000000%'",
             "UPDATE settings SET value='393510514272' WHERE key_name='site_whatsapp' AND value LIKE '%000000%'",
         ],
+        '2026_11_30_whatsapp_business' => [
+            "UPDATE settings SET value='393893157932' WHERE key_name='site_whatsapp'",
+            "UPDATE settings SET value='+39 389 315 7932' WHERE key_name='site_phone'",
+            "DELETE FROM content_sections WHERE section_key='hero_sub' AND content LIKE '%Squadre da 3 a 6%'",
+        ],
     ];
     foreach ($steps as $name => $sqls) {
         if (in_array($name, $done, true)) continue;
